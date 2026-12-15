@@ -68,6 +68,7 @@ The verifier writes receipt gas, bytecode checks and step ledgers to `build/cont
 
 - [AGENTS.md](AGENTS.md) records persistent development instructions.
 - `contracts/`, `migrations/` and `test/` are the Truffle entry points. `scripts/` is reserved for project scripts.
+- [Review Financial Precision](docs/ui-design.md#before-and-after) or [run the isolated prototype](design/README.md). The design awaits visual approval. All wallet and agreement data are fictional.
 - `frontend/` is the Vite workspace. Its starter page and stylesheet live under `src/`.
 - Start with the [assignment requirements](docs/assignment-requirements.md), [product requirements](docs/requirements.md), [business rules](docs/business-rules.md) and [architecture](docs/architecture.md). The [UI design](docs/ui-design.md), [testing plan](docs/testing-plan.md) and [decisions](docs/decisions.md) capture planned implementation details.
 - The [reference register](docs/references.md), [challenges](docs/challenges.md), [future extensions](docs/future-extensions.md) and [evidence directory](docs/evidence/) support the design document and eventual demonstration.

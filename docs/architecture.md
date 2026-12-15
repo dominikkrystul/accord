@@ -110,3 +110,36 @@ All 21 custom errors have empty argument lists. Decode the first four bytes usin
 | `DeadlineNotReached()` | Timeout attempted before its cutoff. |
 | `InvalidSettlement()` | Internal protection against a zero lock or allocation above it. No normal route should reach this error. |
 | `NothingToWithdraw()`, `WithdrawalFailed()`, `ReentrancyGuardReentrantCall()` | No positive caller claim, failed value call or nested withdrawal on any ID. |
+
+## Front-End
+
+The [Financial Precision prototype](../design/README.md) has a separate Vite entry point outside the application. It uses React, TypeScript, local CSS, native form controls, a native dialog and fixed sample records. The design entry imports neither Web3.js nor a deployment artifact. Its labels and simulated results illustrate the proposed behavior below. Only the scaffold builds as the current application.
+
+### Proposed connection and refresh
+
+Detect the injected provider on load and inspect existing permissions without requesting access. Use a user-initiated MetaMask account request for **Connect wallet**. Before enabling the workspace, verify Ganache and the deployed runtime as specified in the [integration contract](#frontend-integration-contract). Get the balance for the selected address from the provider. Read a bounded snapshot of agreements and successful logs from the deployment block. There is no server-side account list, party directory, document store or notification feed.
+
+Clear old account data and invalidate in-flight reads on account or network changes. On new blocks, refresh visible deadlines and affected records using bounded reads. Recheck immediately before sending, after confirmed writes and when resuming a stale page. Use a consistent block for financial totals. A partial read must show incomplete coverage or withhold the total. Recheck uncertain submissions by hash without repeating a payment.
+
+| Control | Proposed operation | Display after a successful receipt |
+| --- | --- | --- |
+| Review agreement, then confirm creation (R1) | Compare the public fields and locally computed terms digest. Request `createAgreement`. | Open the ID from `AgreementCreated`. Show Created and zero deposited. |
+| Accept terms / Cancel agreement (R1) | `acceptAgreement` with the matching local digest or `cancelAgreement` for the original client. | Show Accepted and available client funding, or Cancelled and no further writes. |
+| Fund escrow (R2) | `fundAgreement` with exactly the agreed wei. | Show Funded, the deposit and the lock. |
+| Verify document / Submit delivery (R3) | Verification compares bytes locally with the stored digest without a write. Submission requests `submitDeliverable` with a nonzero digest. | Show Submitted, the registered digest and the new review cutoff. |
+| Approve delivery / Raise dispute (R4, R5) | `approveDeliverable` or `raiseDispute`. | Show the provider's claim or a continuing lock with the arbitration deadline. |
+| Award client / Award provider (R5) | `resolveDispute` with 0 or 1 respectively. | Show Refunded or Completed, the reason and the full recipient claim. |
+| Trigger refund / Settle review / Settle split (R4, R5) | `claimDeliveryRefund`, `claimReviewTimeout` or `settleExpiredDispute` once eligible. | Show the fixed client, provider or split allocation. Nobody receives an automatic transfer. |
+| Withdraw (R4, R5) | `withdraw` for a positive caller claim. | Verify `FundsWithdrawn`, zero remaining claim and cumulative paid amount. Preserve the terminal status. |
+
+Every write requires confirmation in MetaMask. Only funding attaches ETH. Gas applies to each submitted transaction. Disable duplicate requests while the outcome is pending. The [UI matrix](ui-design.md#state-and-action-matrix) describes the advisory role checks. The contract remains authoritative.
+
+### Reading the financial displays
+
+Use deduplicated IDs assigned to the selected address, including arbiter assignments. Five sample agreements are nonterminal. Only three have locks. The overview’s 8.75 test ETH sums 4.30 in delivery (#125), 3.20 in review (#126) and 1.25 in dispute (#124) from the equivalent of `getEscrow(id).locked`. This expresses custody across assignments. The connected wallet cannot spend those locks directly. The overview links to the contributing agreements through a balance filter. The agreed amount in a row can belong to an unfunded agreement. Only its current lock contributes to the total.
+
+**Available to withdraw** sums only the selected wallet's `getRecipientBalance(id, account).claimable` across its agreements, including closed records. In this example #123 contributes 0.84 test ETH. Each withdrawal is per ID. The 0.56 withdrawn by each party on #120 contributes zero. The separate 18.62 test ETH wallet balance is a fictional provider response. Never use the global liability counter or contract balance for personal funds.
+
+The overview orders nonterminal records with available actions by their applicable cutoff. Outstanding withdrawals remain accessible independently of that queue. The Activity view and each agreement’s history share one event list, filtered by agreement ID on the detail screen.
+
+Use `getAgreement` for the participants, status and next applicable deadline. Read both recipient ledgers for details. Join the ten possible event types using the receipt rules above. Use block timestamps and label a transaction sender from its transaction, which can differ from the immediate contract caller. An event without a sender field does not identify one. Local pending, rejected or failed actions do not belong in the confirmed event history. Preserve uncertainty if a reason or timestamp is unavailable. [Initial browser dependency assessment](evidence/browser-dependencies.md)

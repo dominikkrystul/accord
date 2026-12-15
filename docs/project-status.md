@@ -7,7 +7,11 @@
 | R3 Deliverable verification | Digest registration and the 48-hour review deadline are verified on-chain. Browser file hashing and comparison remain planned. |
 | R4 Conditional payment release | Client approval, permissionless review timeout and provider withdrawal are verified on Ganache. [Complete lifecycle deployment](evidence/complete-lifecycle-deployment.json) |
 | R5 Disputes and refunds | Dispute opening, both arbiter decisions, delivery refunds, dispute timeout splits and withdrawals are verified on Ganache. [Complete lifecycle deployment](evidence/complete-lifecycle-deployment.json) |
-| Frontend and course delivery | The React scaffold builds. Wallet integration, mockups and the presentation remain pending. [Assignment requirements](assignment-requirements.md) |
+| Frontend and course delivery | The React scaffold builds. [Financial Precision](ui-design.md#before-and-after) is the selected foundation. Its [refined prototype](testing-plan.md#interface-prototypes) awaits visual approval. Wallet integration, live file verification and presentation remain pending. [Assignment requirements](assignment-requirements.md) |
+
+## Interface design
+
+[UI/UX Design](ui-design.md) documents the comparison, role flows and proposed visual foundations. The [isolated prototype](../design/README.md) uses fictional data only. Modern Business Workspace and Premium Institutional were rejected. The [original comparison](evidence/interface/index.html) remains available as historical evidence. The [initial dependency assessment](evidence/browser-dependencies.md) identifies a Zod advisory in the proposed Web3.js path. Reassess the actual adapter before handling live inputs.
 
 ## Current verification
 

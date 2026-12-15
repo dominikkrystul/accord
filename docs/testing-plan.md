@@ -90,3 +90,35 @@ Future security work can expand randomized state sequences, simultaneous transac
 For the end-to-end attempt, cover missing MetaMask, connect and rejection, a wrong chain, a missing deployment, account and network changes, transaction success and failure, and balance and role-based UI refresh.
 
 The disposable tooling probe verified the compiler and migration setup. The named deployment records verify actual Accord deployments.
+
+## Interface prototypes
+
+### Financial Precision
+
+On 2026-12-15, Playwright CLI 0.1.26 drove the cached Chromium headless shell 156.0.8078.4 against the [isolated prototype](../design/README.md). The [current captures](ui-design.md#ui-mockups--screenshots--drawings) cover Overview, Agreements, agreement details, creation and verification at 1440 × 900, 1280 × 800 and 390 × 844 CSS pixels.
+
+| Review | Finding and change |
+| --- | --- |
+| First visual pass | In the phone captures, agreement titles wrapped early and IDs overlapped the participant lines. The detail view placed the lock below the decision. Moved IDs beside the role on phones and the amount into the agreement heading. Compared the bundled fonts with tabular figures enabled. Public Sans gave equal digit widths in Chromium. |
+| Second visual pass | The register still inherited tablet column widths on phones. Restricted those widths to tables, aligned participant labels and shortened the creation form so the review control fits at 390 × 844. Kept the transaction state visible by removing the repeated full review from the confirmation dialog. |
+| Final inspection | Visually checked all 15 viewport captures and compared the original and revised layouts. Long withdrawal entries needed a fixed space for timestamps. After the correction, checks of 12 sample views at widths 320, 390, 650, 768, 851, 1024, 1280 and 1440 px returned no horizontal overflow or sampled text contrast below 4.5:1. This compares visible text and form foregrounds against solid backgrounds. Native control internals and non-text contrast require separate evaluation. |
+| Interactions | 65 assertions passed with reduced motion requested. They covered keyboard focus and skip navigation, balance links, combined filters and reset, invalid fields, one-wei review, dialog dismissal and focus return, both verification outcomes, actions on 15 records, file prerequisites, four transaction outcomes and eight wallet previews. Copy checks intercepted the clipboard write to compare the complete value and simulate refusal. They did not change the system clipboard. No page exceptions or external requests were observed. |
+| Accounting and build | The 15 fixtures covered nine statuses and six settlement reasons. Each deposit equalled the lock plus both recipients’ claims and withdrawals. Verified 12 assigned records, five due actions, 8.75 test ETH locked and 0.84 claimable. TypeScript, ESLint and Vite builds passed for both the prototype and scaffold. Checksums for the contract, artifact, migration, Truffle configuration, manifests, lockfile and tracked frontend files matched the pre-refinement values. |
+
+Inspection at 1024 × 768 approximated projection. Classroom conditions, physical phones, screen readers, system clipboard permissions and human usability remain unverified. File checks and wallet outcomes use fictional data. These results cover the design only. The [planned integration checks](#planned-follow-up) and live demonstration remain pending.
+
+### Historical proposals
+
+The [original comparison](evidence/interface/index.html) preserves the three proposals from 2026-12-15. The following results belong to that earlier design. Direction A was selected for refinement. B and C were rejected.
+
+| Scope | Observed result |
+| --- | --- |
+| Desktop, laptop and phone | Each dashboard, agreement detail and creation screen was rendered at 1440 × 900, 1280 × 800 and 390 × 844 CSS pixels. The 27 viewport PNGs and nine full phone pages were visually inspected. Desktop and phone captures of agreements, verification, activity and wallet add 24 images. All 60 images decoded from the offline comparison page. |
+| Layout and readability | Checked composition, typography, status labels, deadlines and payment hierarchy. Replaced clipped address inputs with wrapping fields, moved an amount closer to the mobile decision and replaced C's repeated agreement list with transaction activity. Final captures had no measured page overflow or visible text-node contrast flags below 4.5:1 against the nearest solid background. This check excludes non-text graphics, native control internals and every possible interaction combination. |
+| Smaller displays | Additional overflow checks on overview, details, agreements and creation at widths of 320, 768 and 1024 px found no visible container overflows. Inspected detail renders at 1024 × 768 as a projection approximation. Classroom lighting, viewing distance, physical devices and screen reader behavior remain unverified. |
+| Interaction checks | 60 checks passed with reduced motion requested. Each direction covered keyboard focus, skip navigation, invalid amount focus, exact one-wei review, modal opening, Escape with focus return, both comparison results, an empty search and combined filters. The shared action logic was checked on A across all 15 sample IDs, three file-dependent actions or restrictions, four transaction result previews and eight wallet states. No external requests were observed in these flows. |
+| Data and build | The fixture check confirmed all nine statuses, six settlement reasons, distinct participant addresses, ordered histories and deposit conservation. The prototype type check, ESLint and independent Vite build passed. The [browser dependency assessment](evidence/browser-dependencies.md) records the separate bundle inspection. |
+
+[Match](evidence/interface/match.png) · [Mismatch](evidence/interface/mismatch.png) · [Wrong network](evidence/interface/wrong-network.png) · [Pending confirmation](evidence/interface/pending.png) · [Arbiter decision](evidence/interface/arbiter-decision.png) · [Public timeout](evidence/interface/public-timeout.png) · [Available claim](evidence/interface/claimable-payment.png) · [Withdrawn split](evidence/interface/withdrawn-split.png)
+
+These checks use a fixed sample clock and simulated data. No human usability trial, live account access, file hashing, signing, transaction submission or bonus demonstration was performed. Retain the [planned integration checks](#planned-follow-up).

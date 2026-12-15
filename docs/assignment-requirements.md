@@ -8,7 +8,7 @@ The rubric below follows the supplied *DApp Design Template 2026*, pp. 1–8. It
 - Deliver working smart contract(s) and at least three unit tests in Remix or JavaScript using Truffle and Ganache.
 - Provide local deployment evidence. The cover accepts a screenshot as evidence, and the Network section requests one showing the deployed project contract.
 - Present the project and demonstrate the smart contract.
-- The bonus requires a working frontend that connects through MetaMask and interacts with a contract deployed on Ganache. The standard Front-End criterion requires the implementation description. Accord currently provides a buildable scaffold and a planned interface.
+- The bonus requires a working frontend that connects through MetaMask and interacts with a contract deployed on Ganache. The standard Front-End criterion requires the implementation description. Accord provides a buildable scaffold and an isolated design prototype.
 
 | Criterion | Available points |
 | --- | ---: |
@@ -29,7 +29,7 @@ The rubric below follows the supplied *DApp Design Template 2026*, pp. 1–8. It
 | Criterion | Evidence and remaining work |
 | --- | --- |
 | Overview | The product requirements record the rationale, scope and roles. [Product requirements](requirements.md) |
-| UI/UX Design | Role flows are documented. Mockups and interaction evidence remain pending. [UI design](ui-design.md) |
+| UI/UX Design | Role flows and [current mockups](ui-design.md#ui-mockups--screenshots--drawings) illustrate the selected foundation. [Prototype checks](testing-plan.md#interface-prototypes) cover simulated interactions. Visual approval is pending. [UI design](ui-design.md) |
 | Technical Stack | The pinned compiler, toolchain and Shanghai target were verified. [Project status](project-status.md) |
 | Smart Contracts | R1, R2, on-chain R3, R4 and R5 are verified. Six settlement routes cover approvals, refunds, arbiter awards and timeout outcomes. [Contract and ABI](architecture.md) |
 | Network | A successful Ganache receipt, matching runtime and 39 verified transaction steps document the complete lifecycle. [Deployment screenshot](evidence/ganache-deployment.png) · [Deployment record](evidence/contract-verification.json) |
@@ -41,4 +41,4 @@ The rubric below follows the supplied *DApp Design Template 2026*, pp. 1–8. It
 
 The cover and Testing Plan confirm the three-test minimum (pp. 1 and 7). Network requests a local deployment screenshot (p. 5). Front-End requires an implementation description even when the frontend is still planned (p. 5). The MetaMask and Ganache demonstration is a separate bonus (p. 1). Security Considerations asks for at least one concern and how it would be addressed (p. 8).
 
-The supplied PDF was checked again on 2026-12-15. The completed design document still needs the mockups and final assembly. Business sustainability and jurisdiction-specific legal analysis remain open. No grade or demonstration result is inferred from automated checks.
+The supplied PDF was checked again on 2026-12-15. The supplied UI/UX Design and Front-End sections on pp. 2 to 6 informed the mockups and [control mapping](architecture.md#front-end). Final document assembly remains pending. Business sustainability and jurisdiction-specific legal analysis remain open. No grade or demonstration result is inferred from automated checks.

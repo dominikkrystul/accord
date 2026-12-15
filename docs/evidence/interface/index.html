@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Accord | Historical proposals</title>
+  <style>
+    @font-face {
+      font-family: Public;
+      src: url(../../../design/assets/public-sans.woff2);
+      font-display: swap;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      max-width: 2280px;
+      margin: auto;
+      padding: clamp(16px, 3vw, 60px);
+      background: #f1f3f5;
+      color: #182636;
+      font:
+        15px/1.5 Public,
+        system-ui,
+        sans-serif;
+    }
+    header,
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    h1,
+    h2,
+    p,
+    figure {
+      margin: 0;
+    }
+    h1 {
+      letter-spacing: -0.04em;
+      font-weight: 620;
+      font-size: 30px;
+    }
+    h2 {
+      letter-spacing: -0.02em;
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+    p {
+      color: #45576a;
+      max-width: 56ch;
+    }
+    select {
+      display: block;
+      font: inherit;
+      color: inherit;
+      background: white;
+      min-height: 44px;
+      border: 1px solid #7a8696;
+      border-radius: 4px;
+      padding: 8px;
+      margin-top: 4px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(14px, 1.5vw, 36px);
+      margin: 30px auto;
+      align-items: start;
+    }
+    a {
+      display: block;
+      color: inherit;
+      cursor: zoom-in;
+    }
+    img {
+      width: 100%;
+      height: auto;
+      display: block;
+      outline: 1px solid #ccd2da;
+    }
+    .mobile img {
+      max-width: 390px;
+    }
+    figcaption {
+      margin-top: 16px;
+    }
+    :focus-visible {
+      outline: 3px solid #114db5;
+      outline-offset: 5px;
+    }
+    a:hover img {
+      outline: 2px solid #28569a;
+    }
+    @media (max-width: 940px) {
+      main {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+      figure {
+        max-width: 720px;
+      }
+      h2 {
+        font-size: 18px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <h1>Accord design archive</h1>
+      <p>Original proposals with fictional data. A was selected for refinement. B and C were rejected. See UI/UX Design for the current prototype.</p>
+    </div>
+    <div class="controls">
+      <label
+        >Screen<select id="view">
+          <option value="overview">Dashboard</option>
+          <option value="details">Agreement details</option>
+          <option value="create">New agreement</option>
+          <option value="agreements">Agreements</option>
+          <option value="verify">Verify document</option>
+          <option value="activity">Activity</option>
+          <option value="wallet">Wallet</option>
+        </select></label
+      >
+      <label
+        >Viewport<select id="size">
+          <option value="desktop">Desktop · 1440 × 900</option>
+          <option value="laptop">Laptop · 1280 × 800</option>
+          <option value="mobile">Mobile · 390 × 844</option>
+          <option value="mobile-full">Mobile · full page</option>
+        </select></label
+      >
+    </div>
+  </header>
+  <main aria-live="polite"></main>
+  <script>
+    const view = document.querySelector("#view"),
+      size = document.querySelector("#size"),
+      grid = document.querySelector("main");
+    const choices = [
+      [
+        "ledger",
+        "A · Financial Precision (original)",
+        "Compare locked and claimable funds, then follow the payment through the ledger.",
+      ],
+      [
+        "workroom",
+        "B · Modern Business Workspace (rejected)",
+        "Start with the task and its deadline. Open the agreement for evidence and decisions.",
+      ],
+      [
+        "folio",
+        "C · Premium Institutional (rejected)",
+        "Read a statement of custody and use the dated agenda to plan decisions.",
+      ],
+    ];
+    function render() {
+      const core = ["overview", "details", "create"].includes(view.value);
+      size.options[1].disabled = size.options[3].disabled = !core;
+      if (!core && size.value === "laptop") size.value = "desktop";
+      if (!core && size.value === "mobile-full") size.value = "mobile";
+      grid.className = size.value.startsWith("mobile") ? "mobile" : "";
+      grid.innerHTML = choices
+        .map(([key, label, caption]) => {
+          const src = key + "-" + view.value + "-" + size.value + ".png";
+          return (
+            "<figure><h2>" +
+            label +
+            '</h2><a href="' +
+            src +
+            '"><img src="' +
+            src +
+            '" alt="' +
+            label +
+            ", " +
+            view.selectedOptions[0].text +
+            ", " +
+            size.selectedOptions[0].text +
+            '"></a><figcaption><p>' +
+            caption +
+            "</p></figcaption></figure>"
+          );
+        })
+        .join("");
+    }
+    view.onchange = size.onchange = render;
+    render();
+  </script>
+</html>
