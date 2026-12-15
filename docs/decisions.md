@@ -23,3 +23,14 @@
 | The assigned provider must supply the registered terms hash to accept before the delivery deadline. | Acceptance binds to the specific digest and agreement. The deadline cutoff is exclusive. |
 
 Timeout execution and financial settlement are scheduled for later phases. See [business rules](business-rules.md).
+
+## Phase 5.2 accounting and submission
+
+| Decision | Rationale |
+| --- | --- |
+| Store deposited and locked wei per agreement and claimable and withdrawn wei per agreement and recipient. Keep a single aggregate outstanding-liability counter. | Deposits provide a fixed accounting baseline. Lock and recipient fields can change independently in later phases. The aggregate can be read in constant time without maintaining redundant aggregate buckets. |
+| Fund from the verified `msg.value`. Treat any ETH balance above outstanding liabilities as unallocated surplus. | A forced transfer cannot create an agreement deposit or fund a claim. Surplus disposition remains open. |
+| Expose ID-checked financial getters independently of the existing agreement tuple. | Agreement terms and financial reads remain compatible with the existing R1 interface. |
+| Register one non-zero deliverable digest per funded agreement. Use the submission block's timestamp plus 48 hours as the review deadline. | The provider's submission freezes the registered digest and gives both parties the full review period. |
+
+The funded Phase 5.2 deployment uses disposable Ganache test ETH. A later deployment must implement and verify release and recovery before handling real value. [Accounting design](architecture.md#wei-accounting)

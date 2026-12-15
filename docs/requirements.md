@@ -24,4 +24,4 @@ Accord is an Ethereum escrow DApp for businesses hiring service providers. Its f
 
 The proposed value is transparent payment rules and a shared record without a central escrow operator. Parties still need agreed off-chain terms, a reliable file exchange method and an arbiter they trust. On-chain settlement and hash registration leave questions about enforceability, participant identity and payment regulation. Any real-payment use would require jurisdiction-specific review. The MVP has no platform token or commercial payment processing.
 
-Phase 5.1 implements and verifies the R1 contract operations and public reads. The browser flow and R2–R5 remain planned. See [business rules](business-rules.md), [architecture](architecture.md) and the [testing plan](testing-plan.md) for enforcement and traceability.
+Phase 5.1 verifies R1 agreement management and public reads. Phase 5.2 verifies R2 on-chain funding and the on-chain registration portion of R3. Browser-based file hashing and comparison, R4 and R5 remain planned. [Business rules](business-rules.md) · [Architecture](architecture.md) · [Testing plan](testing-plan.md)

@@ -1,0 +1,70 @@
+{
+  "scope": "Accord Phase 5.2 intermediate deployment and fictitious test-ETH flow",
+  "rpcUrl": "http://127.0.0.1:8545",
+  "clientVersion": "Ganache/v7.9.2/EthereumJS TestRPC/v7.9.2/ethereum-js",
+  "chainId": 1337,
+  "networkId": 1337,
+  "runtimeVersions": {
+    "node": "v22.23.2",
+    "truffle": "5.11.5",
+    "solc": "0.8.30+commit.73712a01.Emscripten.clang",
+    "evmTarget": "shanghai"
+  },
+  "migration": "migrations/1_deploy_accord.js",
+  "address": "0x912A8CB6433393154e3d032E2dB0Db1a1115987c",
+  "transactionHash": "0x902f55eeb76b968d296db926c822f664b394e36e4778c799aa9dd6079587af23",
+  "receipt": {
+    "status": "success",
+    "blockNumber": 279,
+    "blockHash": "0x970588931508339eda01ce7ec6c299658a10c99dbb333d5533cdcd4fae8df93a",
+    "gasUsed": 1636022,
+    "deploymentValueWei": "0"
+  },
+  "bytecode": {
+    "creationInputMatchesCompiledBytecode": true,
+    "runtimeMatchesCompiledDeployedBytecode": true,
+    "runtimeBytes": 7359,
+    "runtimeSha256": "7d521e1326568d3289e9001b53866d0ddba04a3a56e320cf3d10812bf330bdfc"
+  },
+  "flow": {
+    "agreementId": "1",
+    "steps": [
+      {
+        "event": "AgreementCreated",
+        "transactionHash": "0x94075537e4b729edbdbf3661bf5a81f0e28b3ec53fce67348be7750553e975d3",
+        "blockNumber": 280,
+        "resultingStatus": "0"
+      },
+      {
+        "event": "AgreementAccepted",
+        "transactionHash": "0x5baf6288c2ebe2305a45b0940057a19582440f06e23c9eaee1674fb48ecfa8f6",
+        "blockNumber": 281,
+        "resultingStatus": "1"
+      },
+      {
+        "event": "AgreementFunded",
+        "transactionHash": "0x135003f7c9d20a831584f892a092b9c52c3a652419b93565f7093a7ab3de77c3",
+        "blockNumber": 282,
+        "resultingStatus": "2"
+      },
+      {
+        "event": "DeliverableSubmitted",
+        "transactionHash": "0xf84900aff97ef4732b53e46d0ac6c64d3c19d9fcd30d02bae57b45543d5e04af",
+        "blockNumber": 283,
+        "resultingStatus": "3"
+      }
+    ],
+    "termsHash": "0x80b71f6f739a38115e8a20ce7ab5a7f0fd4f5104af82b6e5e201b7a54e185df4",
+    "deliverableHash": "0x462da234b6848eb766b3001910d670edfcb273ed4a710f5ece72a86284898712",
+    "deliveryDeadline": 1797333473,
+    "submissionTimestamp": 1797332980,
+    "reviewDeadline": 1797505780,
+    "finalStatus": "Submitted",
+    "depositedWei": "9007199254740993",
+    "lockedWei": "9007199254740993",
+    "claimableWei": "0",
+    "withdrawnWei": "0",
+    "outstandingLiabilitiesWei": "9007199254740993",
+    "contractBalanceWei": "9007199254740993"
+  }
+}

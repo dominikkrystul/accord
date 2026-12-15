@@ -6,11 +6,28 @@
 | 5.0.1 | Complete. Seven external skills were installed at project scope and Taste Skill (`design-taste-frontend`) was available at user scope.                                                  |
 | 5.0.2 | Complete. Two Accord skills were installed at project scope, all ten requested skills were discovered and enabled, and the repository hygiene review prepared the local Git checkpoint. |
 | 5.1   | Complete. Agreement management implemented, tested and deployed to local Ganache. |
-| 5.2   | Awaiting explicit approval. |
+| 5.2   | Complete. Funding, financial reads and deliverable registration verified on local Ganache. |
+| 5.3   | Awaiting explicit approval. |
 
-Phases 1–4 established the conceptual baseline. Phase 5.1 verifies the R1 contract operations and public reads. R2–R5, browser blockchain interactions, design mockups, the final deployment screenshot and the presentation and demo remain pending. See the [testing plan](testing-plan.md), [decisions](decisions.md) and [assignment requirements](assignment-requirements.md).
+Phases 1–4 established the conceptual baseline. Phase 5.1 verifies R1 operations and public reads. Phase 5.2 verifies R2 exact-wei custody and the on-chain portion of R3. R4–R5, browser hashing and blockchain interaction, design mockups, the final deployment screenshot and the presentation and demo remain pending. [Testing plan](testing-plan.md) · [Decisions](decisions.md) · [Assignment requirements](assignment-requirements.md)
 
 See the [skill register](skills.md) for the skill inventory, upstream sources and verification.
+
+## Phase 5.2 verification
+
+Executed on 2026-12-15 on `feature/smart-contract`. The Phase 5.1 regression suite, migration and frontend checks passed before local checkpoint `8ecc939` (`feat: implement agreement lifecycle and access control`). The original HSLU PDF was available and checked directly.
+
+| Command or check | Phase 5.2 result |
+| --- | --- |
+| `npm run compile` | Passed with Solidity 0.8.30 and Shanghai. |
+| `npm run test` | **47 passing, 0 failures.** 24 Phase 5.1 and 23 Phase 5.2 tests. |
+| `npm run deploy` | One successful migration on Ganache 7.9.2, chain and network ID 1337, at block 279. |
+| Live deployment and workflow | Confirmed deployment receipt, address, creation input and 7,359-byte runtime. Four verified transactions took agreement 1 from Created through Submitted. Deposit, locked wei, total liabilities and contract balance were each 9,007,199,254,740,993 wei after submission. |
+| `npm run lint`, `npm run typecheck`, `npm run build` | All passed. The frontend scaffold, package versions and compiler configuration remain as in Phase 5.1. |
+| Slither 0.11.5 and manual review | 101 detectors. Four low-impact timestamp findings and one medium-impact locked-ETH finding. |
+| Git ignore checks | Build artifacts, frontend output, Ganache database paths, coverage and wallet-key export paths are ignored. |
+
+The intermediate deployment at `0x912A8CB6433393154e3d032E2dB0Db1a1115987c` holds only test ETH. Ganache runs in memory. This phase has no path to release the test deposit. [Deployment evidence](evidence/phase-5.2-deployment.json) · [Security review](evidence/phase-5.2-review.md)
 
 ## Phase 5.1 verification
 
