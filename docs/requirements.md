@@ -4,9 +4,9 @@ Accord is an Ethereum escrow DApp for businesses hiring service providers. Its f
 
 ## MVP features
 
-| ID  | Feature                       | Planned behavior                                                                                                                                                          |
+| ID  | Feature                       | Required behavior                                                                                                                                                         |
 | --- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| R1  | Service Agreement Management  | The client creates independent agreements, each with one payment, role assignments, immutable terms and a delivery deadline. The assigned provider accepts the agreement. |
+| R1  | Service Agreement Management  | The client creates independent agreements with a single agreed amount, assigned roles, immutable terms and a delivery deadline. The provider accepts the registered digest. The client may cancel before funding. |
 | R2  | Secure Escrow Funding         | The client funds an accepted agreement exactly once for the specified wei amount before the delivery deadline.                                                            |
 | R3  | Deliverable Verification      | The provider registers a deliverable hash. Users can compare locally selected terms or deliverables against their registered hashes.                                      |
 | R4  | Conditional Payment Release   | Client approval or a review timeout allocates funds to the provider. Recipients withdraw their allocated funds.                                                           |
@@ -24,4 +24,4 @@ Accord is an Ethereum escrow DApp for businesses hiring service providers. Its f
 
 The proposed value is transparent payment rules and a shared record without a central escrow operator. Parties still need agreed off-chain terms, a reliable file exchange method and an arbiter they trust. On-chain settlement and hash registration leave questions about enforceability, participant identity and payment regulation. Any real-payment use would require jurisdiction-specific review. The MVP has no platform token or commercial payment processing.
 
-See [business rules](business-rules.md), [architecture](architecture.md) and the [testing plan](testing-plan.md) for enforcement and traceability. All product features are planned.
+Phase 5.1 implements and verifies the R1 contract operations and public reads. The browser flow and R2–R5 remain planned. See [business rules](business-rules.md), [architecture](architecture.md) and the [testing plan](testing-plan.md) for enforcement and traceability.

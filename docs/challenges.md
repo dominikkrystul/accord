@@ -5,9 +5,10 @@
 | Reentrancy and contract vulnerabilities | Pull payments, checks before external calls, reentrancy protection and adversarial tests. |
 | Incorrect access control | Explicit per-agreement role checks and negative tests for every privileged action. |
 | Duplicate payments | Enforce exactly-once funding and settlement, and consume a withdrawal claim before transferring. |
-| Locked escrow | Define timeout routes, account for funds per agreement and test deadline boundaries. Users must submit timeout transactions. |
-| Arbiter availability and trust | Require distinct participants and an expiry fallback. The arbiter still needs to assess off-chain facts. |
-| Strategic dispute timeout abuse | Document incentives and unfair outcomes under the fixed split. |
+| Locked escrow | Planned timeouts require a transaction. Anyone can submit it at their own gas cost, so expiry alone does not guarantee prompt settlement. |
+| Arbiter availability and trust | Parties obtain consent off-chain. Distinct addresses do not prove identity, consent or impartiality. The arbiter relies on evidence shared off-chain and can award only the entire amount to one party. |
+| Strategic dispute timeout abuse | A fixed 50/50 fallback can favor a party expecting to lose and can produce an outcome that does not match the merits. The fallback requires the expiry of the dispute period and a caller willing to pay gas. |
+| Unexpected ETH and outstanding liabilities | Later financial tests must verify per-agreement conservation and compare aggregate locked and claimable wei with the contract balance. Forced ETH can increase the balance without funding an agreement. Surplus handling remains open. |
 | Confidentiality and on-chain privacy | Keep files off-chain and avoid sensitive titles. Addresses, amounts, hashes and events are observable. A digest does not make predictable content secret. |
 | Legal enforceability and payment regulations | Document open legal questions before considering real payments or jurisdictions. |
 | Wallet usability and key loss | Provide clear account, network and transaction feedback. MVP has no key recovery. |

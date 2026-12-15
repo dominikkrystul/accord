@@ -4,7 +4,7 @@
 
 *Accord: A Decentralized Platform for Business Agreements and Automated Escrow Payments* is an individual HSLU Blockchain Technology project (BCHAIN.H2601). The planned Ethereum DApp holds escrow for independent business agreements and supports deliverable verification, payment release and dispute handling.
 
-Phase 5.0 provides the development environment, design baseline and a minimal React and TypeScript page. See [project status](docs/project-status.md) for verification and implementation progress.
+Phase 5.1 provides agreement creation, acceptance, cancellation and read-only access on local Ganache. The frontend is a minimal React and TypeScript page. See [project status](docs/project-status.md) for verification and implementation progress.
 
 ## Setup
 
@@ -50,7 +50,7 @@ From the repository root in another terminal:
 | `npm run lint` | Lint the frontend source. |
 | `npm run typecheck` | Check frontend types without emitting files. |
 
-The contract, migration and test directories are intentionally empty at this stage. The [verification record](docs/project-status.md) describes the temporary probe. On the verified Apple Silicon setup, Ganache logs that the native µWS binary is unavailable for the Node ABI and uses its bundled JavaScript fallback. Truffle and Ganache are retained for course compatibility and are intended for local use.
+See the [contract interface](docs/architecture.md#phase-51-contract), [test coverage](docs/testing-plan.md) and [intermediate deployment evidence](docs/evidence/phase-5.1-deployment.json). On the verified Apple Silicon setup, Ganache uses its bundled JavaScript fallback because the native µWS binary is unavailable for the Node ABI. Truffle and Ganache are retained for course compatibility and are intended for local use.
 
 ## Repository guide
 

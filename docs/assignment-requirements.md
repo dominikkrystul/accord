@@ -24,4 +24,19 @@ Source is the supplied *DApp Design Template 2026*, pp. 1–8. The rubric below 
 | **Regular total** | **6.00** |
 | End-to-End DApp Demo bonus | **1.00** |
 
-The repository baseline supports later completion of the assignment. Track delivery progress in [project status](project-status.md) and place reviewed, redacted evidence in [evidence](evidence/).
+## Phase 5.1 evidence
+
+| Criterion | Evidence and remaining work |
+| --- | --- |
+| Overview | The product requirements record the rationale, scope and roles. [Product requirements](requirements.md) |
+| UI/UX Design | Role flows are documented. Mockups and interaction evidence remain pending. [UI design](ui-design.md) |
+| Technical Stack | The pinned compiler, toolchain and Shanghai target were verified. [Project status](project-status.md) |
+| Smart Contracts | Phase 5.1 implements R1 agreement management. R2–R5 remain planned. [Contract and ABI](architecture.md#phase-51-contract) |
+| Network | Ganache receipt and bytecode evidence verify the intermediate project deployment. The screenshot requested in the Network section remains pending. [Deployment record](evidence/phase-5.1-deployment.json) |
+| Front-End | The scaffold builds. Wallet and contract integration remain pending. [UI design](ui-design.md) |
+| Testing, Evaluation and Security | 24 agreement-management tests pass, exceeding the minimum of three. The phase review covers the implemented entry points. [Testing plan](testing-plan.md) · [Security review](evidence/phase-5.1-review.md) |
+| Business and Legal / Use Case Rationale | The documents record the use case and current arbitration and fallback limits. [Product requirements](requirements.md#business-and-legal-rationale) · [Challenges](challenges.md) |
+| Presentation and Smart Contract Demo | The presentation and demonstration remain pending. [Project status](project-status.md) |
+| End-to-End DApp Demo bonus | The MetaMask/Ganache frontend demonstration remains pending. [Testing plan](testing-plan.md#planned-follow-up) |
+
+The original template was unavailable in the project workspace during Phase 5.1. This mapping follows the repository's previously recorded summary of the supplied template.

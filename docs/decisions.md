@@ -11,4 +11,15 @@
 | Keep the Vite entry point minimal. | The scaffold uses Vite’s TypeScript and JSX support with no React-specific Vite plugin, routing or wallet layer. |
 | Keep the dev chain in memory. | Stop Ganache to discard local accounts, transactions and deployments. Phase 5.0 requires no persistent chain data. |
 
-The actor policy for cancellation and timeout transactions remains open. See [business rules](business-rules.md).
+## Phase 5.1 approvals
+
+| Decision | Rationale |
+| --- | --- |
+| Only the original client can cancel a Created or Accepted agreement, including after its delivery deadline. Funded agreements cannot be unilaterally cancelled. | The client can close an unfunded record. Once funded, settlement follows the agreed escrow rules. |
+| Delivery, review and dispute timeout settlement will be permissionless at or after the applicable deadline. The caller receives no reward and cannot redirect the funds. | Any account can trigger eligible settlement. The agreement's stored rules alone determine recipients and amounts. |
+| The parties arrange the arbiter's consent off-chain before creating an agreement. | The MVP records the chosen arbiter address without requiring a separate on-chain acceptance transaction. |
+| Dispute timeout uses a 50/50 split. The client receives `amount / 2` rounded down and the provider receives the remainder. | Every deposited wei has an allocation, including odd amounts. |
+| Agreement IDs start at 1. Every operation taking an agreement ID explicitly rejects nonexistent IDs. | A Solidity mapping returns default values for an unused key, including enum value zero (Created). |
+| The assigned provider must supply the registered terms hash to accept before the delivery deadline. | Acceptance binds to the specific digest and agreement. The deadline cutoff is exclusive. |
+
+Timeout execution and financial settlement are scheduled for later phases. See [business rules](business-rules.md).

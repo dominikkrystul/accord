@@ -5,13 +5,30 @@
 | 5.0   | Complete. The npm workspace, local-chain configuration, minimal browser scaffold and documentation baseline are in place.                                                               |
 | 5.0.1 | Complete. Seven external skills were installed at project scope and Taste Skill (`design-taste-frontend`) was available at user scope.                                                  |
 | 5.0.2 | Complete. Two Accord skills were installed at project scope, all ten requested skills were discovered and enabled, and the repository hygiene review prepared the local Git checkpoint. |
-| 5.1   | Next phase. Implementation has not started.                                                                                                                                             |
+| 5.1   | Complete. Agreement management implemented, tested and deployed to local Ganache. |
+| 5.2   | Awaiting explicit approval. |
 
-Phases 1–4 established the conceptual baseline. The Accord smart contract and frontend blockchain interactions have not been implemented. Requirements R1–R5, design mockups, contract tests and academic deployment evidence remain pending. See the [testing plan](testing-plan.md) and [decisions](decisions.md). The next phase requires explicit approval.
+Phases 1–4 established the conceptual baseline. Phase 5.1 verifies the R1 contract operations and public reads. R2–R5, browser blockchain interactions, design mockups, the final deployment screenshot and the presentation and demo remain pending. See the [testing plan](testing-plan.md), [decisions](decisions.md) and [assignment requirements](assignment-requirements.md).
 
 See the [skill register](skills.md) for the skill inventory, upstream sources and verification.
 
-## Verified environment
+## Phase 5.1 verification
+
+Executed on 2026-12-15 from branch `feature/smart-contract`, based on the approved Phase 5.0 commit `4497abd1a0007e785db6c3851878e2be2ab63035`.
+
+| Command or check | Result |
+| --- | --- |
+| `npm run compile` | Passed. Accord compiled with Solidity 0.8.30 and the Shanghai EVM target. |
+| `npm run test` | Passed. 24 Phase 5.1 tests, 0 failures. |
+| `npm run deploy` | Passed. One Accord migration on Ganache 7.9.2 at `127.0.0.1:8545`, chain and network ID 1337. |
+| Deployment RPC checks | Successful receipt and address confirmed. Creation input and deployed runtime bytecode match the Truffle artifact. The runtime is 5,539 bytes, and the deployed instance holds 0 wei and has 0 agreements. |
+| `npm run lint`, `npm run typecheck`, `npm run build` | Passed. No frontend application changes. |
+| Slither 0.11.5 and manual review | Scanned one contract with 101 detectors. Two low-impact timestamp findings were reviewed and documented. |
+| Git ignore checks | Truffle artifacts, frontend output, Ganache data directories, coverage, dependency files and wallet-key export paths are ignored. |
+
+The deployed address is `0x53b2cCec524376fEDBe94d287B0aF63f63330BB8` at block 64. The in-memory chain and address are specific to this test session. Restarting Ganache requires a fresh migration. [Intermediate deployment record](evidence/phase-5.1-deployment.json) · [Security review](evidence/phase-5.1-review.md)
+
+## Phase 5.0 verified environment
 
 Checked on 2026-12-15. macOS 27.0.1 (26A434), Darwin `arm64`, and Node `darwin arm64`. nvm was installed with Node 22.23.2. No other Node version manager was detected in the inspected paths. The initial checkout was clean on `main`, tracking `origin/main`, with SSH origin `git@github.com:dominikkrystul/accord.git`.
 
@@ -26,7 +43,7 @@ Checked on 2026-12-15. macOS 27.0.1 (26A434), Darwin `arm64`, and Node `darwin a
 | Vite / TypeScript            | 7.3.8 / 5.9.3                                                |
 | ESLint / TypeScript ESLint   | 10.17.0 / 8.76.0                                             |
 
-## Executed checks
+## Phase 5.0 tooling probe
 
 | Command or check                                                                           | Result                                                                                                                |
 | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
