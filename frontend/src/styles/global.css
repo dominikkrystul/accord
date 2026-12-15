@@ -1,0 +1,11 @@
+:root {
+  color: #111c2d;
+  background: #f5f7fa;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+main {
+  max-width: 48rem;
+  margin: 4rem auto;
+  padding-inline: 1.5rem;
+}
