@@ -22,6 +22,8 @@ Track rubric criteria and requirement IDs through implementation, tests and evid
 
 Maintain `docs/references.md` with source titles, original URLs or supplied-file identifiers, actual access dates and concrete influence. Mark unread or unconfirmed entries pending. Save permitted, redacted evidence under `docs/evidence/`. Never fabricate sources, screenshots, results, implementation claims or other academic evidence.
 
-## Phase 3 · Verify against the rubric
+## Phase 3 · Verify the documentation
 
-Check section names, links, claims and evidence once. Flag missing deliverables and unresolved decisions. Write specific, natural English in the assignment's terminology, using active voice where useful. Remove filler, promotional claims, generic AI-style phrasing, repetitive conclusions and em dashes.
+Organize product documentation, evidence and requirement status by feature. Use descriptive titles, headings and filenames. Reserve numbered development phases, prompts and session details for internal coordination. Describe the actual test, review or deployment method in natural technical English. Leave routine model and agent references out of product documentation. Preserve material provenance, required academic disclosures and third-party attribution. Never invent authorship, human review or independent audit claims.
+
+Check section names, cross-references, filenames, claims and evidence once. Preserve historical verification results and check that renamed evidence links resolve. Flag missing deliverables and unresolved decisions. Remove filler, promotional claims, repetitive conclusions and em dashes.

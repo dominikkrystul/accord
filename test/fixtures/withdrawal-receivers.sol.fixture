@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.30;
+
+interface AccordPayments {
+    function acceptAgreement(uint256 id, bytes32 expectedTermsHash) external;
+    function submitDeliverable(uint256 id, bytes32 deliverableHash) external;
+    function withdraw(uint256 id) external;
+}
+
+contract WithdrawalReceiver {
+    error FixtureOnly();
+    error RejectPayment();
+    error CallbackWasNotGuarded();
+
+    AccordPayments private immutable accord;
+    address private immutable controller;
+    bool private immutable rejectsPayment;
+    uint256 private callbackAgreement;
+    bytes4 public callbackError;
+
+    constructor(AccordPayments target, bool reject) {
+        accord = target;
+        controller = msg.sender;
+        rejectsPayment = reject;
+    }
+
+    modifier controlled() {
+        if (msg.sender != controller) revert FixtureOnly();
+        _;
+    }
+
+    function accept(uint256 id, bytes32 termsHash) external controlled {
+        accord.acceptAgreement(id, termsHash);
+    }
+
+    function submit(uint256 id, bytes32 deliverableHash) external controlled {
+        accord.submitDeliverable(id, deliverableHash);
+    }
+
+    function take(uint256 id, uint256 callbackId) external controlled {
+        callbackAgreement = callbackId;
+        accord.withdraw(id);
+    }
+
+    receive() external payable {
+        if (msg.sender != address(accord)) revert FixtureOnly();
+        if (rejectsPayment) revert RejectPayment();
+        uint256 id = callbackAgreement;
+        if (id == 0) return;
+
+        callbackAgreement = 0;
+        try accord.withdraw(id) {
+            revert CallbackWasNotGuarded();
+        } catch (bytes memory reason) {
+            bytes4 selector = bytes4(reason);
+            if (selector != bytes4(keccak256("ReentrancyGuardReentrantCall()"))) {
+                revert CallbackWasNotGuarded();
+            }
+            callbackError = selector;
+        }
+    }
+}
+
+contract ForceSettlementSurplus {
+    constructor(address payable target) payable {
+        selfdestruct(target);
+    }
+}

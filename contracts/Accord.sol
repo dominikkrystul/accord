@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.30;
 
-contract Accord {
+import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+
+contract Accord is ReentrancyGuard {
     enum AgreementStatus {
         Created,
         Accepted,
@@ -53,6 +55,10 @@ contract Accord {
     error TermsHashMismatch();
     error InvalidFundingAmount();
     error ZeroDeliverableHash();
+    error ReviewDeadlineReached();
+    error InvalidSettlement();
+    error NothingToWithdraw();
+    error WithdrawalFailed();
 
     event AgreementCreated(
         uint256 indexed id,
@@ -64,6 +70,13 @@ contract Accord {
     event AgreementCancelled(uint256 indexed id, address indexed client);
     event AgreementFunded(uint256 indexed id, address indexed client, uint256 amount);
     event DeliverableSubmitted(uint256 indexed id, bytes32 deliverableHash, uint256 reviewDeadline);
+    event AgreementSettled(
+        uint256 indexed id,
+        AgreementStatus status,
+        uint256 clientAmount,
+        uint256 providerAmount
+    );
+    event FundsWithdrawn(uint256 indexed id, address indexed recipient, uint256 amount);
 
     uint256 private constant REVIEW_PERIOD = 48 hours;
     uint256 public agreementCount;
@@ -161,6 +174,31 @@ contract Accord {
         emit DeliverableSubmitted(agreementId, deliverableHash, reviewDeadline);
     }
 
+    function approveDeliverable(uint256 agreementId) external {
+        Agreement storage agreement = requireAgreement(agreementId);
+        if (msg.sender != agreement.client) revert OnlyClient();
+        if (agreement.status != AgreementStatus.Submitted) revert InvalidStatus();
+        if (block.timestamp >= agreement.reviewDeadline) revert ReviewDeadlineReached();
+
+        settleAgreement(agreement, AgreementStatus.Completed, 0);
+    }
+
+    function withdraw(uint256 agreementId) external nonReentrant {
+        requireAgreement(agreementId);
+        RecipientBalance storage balance = escrows[agreementId].recipients[msg.sender];
+        uint256 amount = balance.claimable;
+        if (amount == 0) revert NothingToWithdraw();
+
+        balance.claimable = 0;
+        balance.withdrawn += amount;
+        totalOutstandingLiabilities -= amount;
+
+        (bool success, ) = payable(msg.sender).call{value: amount}("");
+        if (!success) revert WithdrawalFailed();
+
+        emit FundsWithdrawn(agreementId, msg.sender, amount);
+    }
+
     function getAgreement(uint256 id) external view returns (Agreement memory) {
         return requireAgreement(id);
     }
@@ -183,5 +221,23 @@ contract Accord {
     function requireAgreement(uint256 id) private view returns (Agreement storage agreement) {
         agreement = agreements[id];
         if (agreement.id == 0) revert AgreementNotFound();
+    }
+
+    function settleAgreement(
+        Agreement storage agreement,
+        AgreementStatus finalStatus,
+        uint256 clientAmount
+    ) private {
+        Escrow storage escrow = escrows[agreement.id];
+        uint256 locked = escrow.locked;
+        if (locked == 0 || clientAmount > locked) revert InvalidSettlement();
+
+        uint256 providerAmount = locked - clientAmount;
+        escrow.locked = 0;
+        agreement.status = finalStatus;
+        if (clientAmount != 0) escrow.recipients[agreement.client].claimable += clientAmount;
+        if (providerAmount != 0) escrow.recipients[agreement.provider].claimable += providerAmount;
+
+        emit AgreementSettled(agreement.id, finalStatus, clientAmount, providerAmount);
     }
 }

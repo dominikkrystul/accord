@@ -1,5 +1,5 @@
 {
-  "scope": "Accord Phase 5.1 intermediate deployment",
+  "scope": "Accord agreement management deployment on local Ganache",
   "rpcUrl": "http://127.0.0.1:8545",
   "client": "Ganache/v7.9.2/EthereumJS TestRPC/v7.9.2/ethereum-js",
   "chainId": 1337,

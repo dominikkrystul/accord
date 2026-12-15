@@ -9,9 +9,9 @@
 | Keep files on users’ devices and store SHA-256 digests. | File content remains outside the transaction. Verification checks a selected file against the registered digest. |
 | Allocate payouts through pull payments and track balances per agreement. | A recipient’s failed withdrawal leaves the claim available and does not block settlement. |
 | Keep the Vite entry point minimal. | The scaffold uses Vite’s TypeScript and JSX support with no React-specific Vite plugin, routing or wallet layer. |
-| Keep the dev chain in memory. | Stop Ganache to discard local accounts, transactions and deployments. Phase 5.0 requires no persistent chain data. |
+| Keep the local chain in memory. | Stop Ganache to discard local accounts, transactions and deployments. |
 
-## Phase 5.1 approvals
+## Roles, cancellation and timeout policy
 
 | Decision | Rationale |
 | --- | --- |
@@ -22,15 +22,23 @@
 | Agreement IDs start at 1. Every operation taking an agreement ID explicitly rejects nonexistent IDs. | A Solidity mapping returns default values for an unused key, including enum value zero (Created). |
 | The assigned provider must supply the registered terms hash to accept before the delivery deadline. | Acceptance binds to the specific digest and agreement. The deadline cutoff is exclusive. |
 
-Timeout execution and financial settlement are scheduled for later phases. See [business rules](business-rules.md).
+Timeout execution, refunds and disputes remain planned. [Business rules](business-rules.md)
 
-## Phase 5.2 accounting and submission
+## Escrow accounting and deliverable registration
 
 | Decision | Rationale |
 | --- | --- |
-| Store deposited and locked wei per agreement and claimable and withdrawn wei per agreement and recipient. Keep a single aggregate outstanding-liability counter. | Deposits provide a fixed accounting baseline. Lock and recipient fields can change independently in later phases. The aggregate can be read in constant time without maintaining redundant aggregate buckets. |
+| Store deposited and locked wei per agreement and claimable and withdrawn wei per agreement and recipient. Keep a single aggregate outstanding-liability counter. | Deposits provide a fixed accounting baseline. The aggregate can be read in constant time without maintaining separate aggregate buckets. |
 | Fund from the verified `msg.value`. Treat any ETH balance above outstanding liabilities as unallocated surplus. | A forced transfer cannot create an agreement deposit or fund a claim. Surplus disposition remains open. |
 | Expose ID-checked financial getters independently of the existing agreement tuple. | Agreement terms and financial reads remain compatible with the existing R1 interface. |
 | Register one non-zero deliverable digest per funded agreement. Use the submission block's timestamp plus 48 hours as the review deadline. | The provider's submission freezes the registered digest and gives both parties the full review period. |
 
-The funded Phase 5.2 deployment uses disposable Ganache test ETH. A later deployment must implement and verify release and recovery before handling real value. [Accounting design](architecture.md#wei-accounting)
+## Approval settlement and withdrawal protection
+
+| Decision | Rationale |
+| --- | --- |
+| Give the provider a claim on timely client approval. Use the recorded lock as the allocation limit. | Approval keeps custody and liabilities unchanged. The provider can withdraw independently of the client. |
+| Reuse a private settlement helper with stored recipients and an explicit client allocation. | The provider receives the exact remainder, and empty locks cannot be settled again. Future entry points must enforce their own valid transitions. |
+| Use OpenZeppelin Contracts 5.5.0's MIT-licensed storage guard on withdrawal. | It is compatible with Solidity 0.8.30 and Shanghai. The transient guard requires Cancun. The imported component protects withdrawals across agreements without changing the pinned compiler or network target. |
+
+The local deployment uses test ETH. Recovery for expired unapproved agreements and disputes needs its own verified rules before any use with real value. [Accounting design](architecture.md#wei-accounting) · [OpenZeppelin license](openzeppelin-contracts-license.md)

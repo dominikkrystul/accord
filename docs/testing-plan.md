@@ -2,7 +2,7 @@
 
 Run JavaScript contract tests through Truffle on local Ganache. The HSLU design template requires at least three contract unit tests. Browser checks with MetaMask are planned. See [assignment requirements](assignment-requirements.md) and [project status](project-status.md).
 
-## Verified in Phase 5.1
+## Agreement management
 
 `npm run test` passed all **24** cases on Ganache 7.9.2. Each test deploys a fresh instance. Fixed fixtures use exact wei values and SHA-256 digests. Deadline cases mine a block at the requested timestamp, confirm its timestamp and call against the mined block. Negative cases assert the exact Solidity error selector or the compiler's empty revert for nonpayable calls. Positive state changes use transactions. [Test source](../test/accord.test.js) · [Contract source](../contracts/Accord.sol)
 
@@ -13,11 +13,11 @@ Run JavaScript contract tests through Truffle on local Ganache. The HSLU design 
 | R1 | `cancelAgreement` | **Cancellation (5)**. Original client can cancel Created and Accepted, including either after expiry. Verifies event, zero contract balance, wrong roles, repeated cancellation, and rejection when attempting to accept a cancelled agreement. |
 | R1 | `getAgreement`, `agreementCount`, all ID-based paths and all write paths | **Lookups and invariants (4)**. Missing zero and unused positive IDs, public reads, no state changes from getters even when invoked in transactions, sequential IDs, correct count after cancellation, interleaved and role-isolated records with exact wei including `uint256` max, and rejection of direct ETH or ETH attached to acceptance or cancellation. |
 
-All 24 tests passed again before the Phase 5.1 checkpoint and in the full Phase 5.2 suite. [Phase 5.1 review](evidence/phase-5.1-review.md)
+All 24 agreement-management tests still pass in the full suite. [Agreement management review](evidence/agreement-management-security-review.md)
 
-## Verified in Phase 5.2
+## Escrow funding and deliverable registration
 
-`npm run test` passed **47 tests** on Ganache 7.9.2. The original 24 R1 tests are unchanged. The 23 new tests deploy fresh Accord instances with fixed fixtures. Boundary tests mine and verify blocks at deadline minus one second, at the exact deadline and one second after. The tests assert exact custom-error selectors or empty nonpayable revert data. Transaction rollback cases also verify the failed receipt, replay for the exact error at that block, and read the resulting state. [Escrow tests](../test/escrow.test.js)
+The funding-and-submission build passed **47 tests** on Ganache 7.9.2, including the 24 agreement-management tests and 23 escrow tests. Boundary tests mine and verify blocks at deadline minus one second, at the exact deadline and one second after. The tests assert exact custom-error selectors or empty nonpayable revert data. Rollback cases also verify the failed receipt, replay for the exact error at that block, and inspect the resulting state. [Escrow tests](../test/escrow.test.js)
 
 | Requirement | Contract interface | Coverage |
 | --- | --- | --- |
@@ -25,9 +25,24 @@ All 24 tests passed again before the Phase 5.1 checkpoint and in the full Phase 
 | R3 | `submitDeliverable` | **6 submission tests.** Assigned provider, valid digest and event, exact 48-hour timer, immutable terms and escrow, caller and state restrictions, zero digest, duplicate and replacement rejection, deadline boundaries and attached ETH rejection. |
 | R1–R3 | ID-based escrow getters, custody and shared accounting | **3 integrity tests and 8 generated cases.** Missing IDs, ordinary ETH rejection, forced ETH surplus, exact wei, per-agreement conservation, aggregate liabilities and isolation across wallet roles. |
 
-The generated cases cross four wei boundary inputs (1, 2, `2^53 − 1`, `2^53 + 1`) with two wallet rotations. Each case creates two agreements with different amounts and shared wallets in different roles. Across all eight cases, the suite verified **16 successful deposits, 8 mined reverts for invalid funding amounts, 8 submissions and 40 accounting checkpoints** on deployed Solidity bytecode. The checkpoints compare external expected deposits, isolated ledger fields, aggregate liabilities and actual ETH balance. The separate forced-transfer test added 19 wei to the contract balance and verified that the surplus stayed outside both agreements' ledgers during further funding and submission. This phase uses bounded deterministic generation in Truffle. Broader fuzzing is planned for Phase 6.
+The generated cases cross four wei boundary inputs (1, 2, `2^53 − 1`, `2^53 + 1`) with two wallet rotations. Each case creates two agreements with different amounts and shared wallets in different roles. Across all eight cases, the suite verified **16 successful deposits, 8 mined reverts for invalid funding amounts, 8 submissions and 40 accounting checkpoints** on deployed Solidity bytecode. The separate forced-transfer test added 19 wei to the contract balance and checked that it remained outside both ledgers during later funding and submission.
 
-The deployment verification exercised a separate four-transaction workflow. It recorded agreement 1 as Submitted with unchanged custody of 9,007,199,254,740,993 wei and zero recipient claims or withdrawals. [RPC deployment evidence](evidence/phase-5.2-deployment.json) · [Phase 5.2 security review](evidence/phase-5.2-review.md)
+The four-transaction deployment workflow recorded agreement 1 as Submitted with custody of 9,007,199,254,740,993 wei and zero recipient claims or withdrawals. [Escrow deployment](evidence/escrow-deployment.json) · [Escrow security review](evidence/escrow-security-review.md)
+
+## Approval and withdrawals
+
+The full suite passes **69 tests** on Ganache 7.9.2, including all 47 agreement-management and escrow cases and 22 settlement cases. [Settlement tests](../test/settlement.test.js)
+
+| Requirement | Contract interface | Coverage |
+| --- | --- | --- |
+| R4 | `approveDeliverable` | **6 cases** cover the role and status gates, exact review cutoff, completion, immutability, settlement event, unchanged liabilities and balance, repeat approval and ETH rejection. |
+| R4 | `withdraw` and both settlement entry points | **4 cases** cover gas-adjusted exact payout, one-time claim consumption, missing IDs, calls by recipients without claims, attached ETH rejection, withdrawn wei and retained Completed status. |
+| R2, R4 | Withdrawal callback and ledger behavior | **4 cases** cover rejected ETH, rollback, withdrawal by an independent recipient, reentrant calls on the same and another agreement, and forced ETH before approval and before withdrawal. Fixtures compile only within the settlement tests. |
+| R1–R4 | Generated lifecycle checks | **8 cases** exercise two independent agreements per case with overlapping wallet roles and varied exact wei amounts. |
+
+The eight generated cases cross four wei inputs (1, 2, `2^53 − 1`, `2^53 + 1`) with two role rotations, with the second agreement using the input plus 3 wei. They cover **16 complete agreement lifecycles**, **120 post-deployment transactions** and **128 accounting checkpoints** on deployed Solidity bytecode. The transaction count includes 96 lifecycle writes, 8 forced transfers and 16 mined duplicate-operation reverts. Each case reconciles the starting state and the state after every transaction. The checks verify conservation, recipient eligibility, isolation, solvency and exclusion of surplus from claims. The generation is deterministic and bounded. Broader fuzzing remains planned.
+
+The deployment verification exercised a separate six-transaction workflow. After approval, liabilities stayed equal to the provider claim. After withdrawal, the provider received the exact payment after accounting for gas, the agreement remained Completed and both liabilities and the contract balance were zero. [Settlement deployment](evidence/settlement-deployment.json) · [Settlement security review](evidence/settlement-security-review.md)
 
 ## Planned follow-up
 
@@ -36,11 +51,11 @@ The deployment verification exercised a separate four-transaction workflow. It r
 | R1 browser flow | Exercise creation, acceptance against the selected terms digest, cancellation and public agreement reads from the connected frontend. |
 | R2 browser flow | Submit exact wei through the connected frontend and refresh escrow state and balances after confirmation. |
 | R3 browser flow | Assert known SHA-256 output and compare matching files and changed bytes locally. |
-| R4 | Exercise approval, review timeout and withdrawal. Assert the recipient, exactly-once settlement, prevention of double withdrawals, preservation of a claim after a failed transfer and reentrancy protection. |
+| R4 | Verify permissionless review timeout, the exact review cutoff and the allocation to the provider. Exercise approval and withdrawal from the connected frontend. |
 | R5 | Exercise each dispute award, missed delivery, timeout split and odd wei amounts. Check unauthorized actions and terminal-state rejection. |
 
 For each later timed transition, test immediately before, exactly at and after the deadline with controlled local chain time. Check that an unrelated account can trigger each eligible timeout without earning a reward or choosing recipients. Check that the provider receives any odd wei on a dispute timeout. Reconcile per-agreement deposits, locked funds, claims and withdrawals after every mutation, including split withdrawals in both orders and failed transfers. Check that the contract balance covers all locked and claimable wei across agreements, and that forced ETH increases only surplus during settlement and withdrawal.
 
 For the end-to-end attempt, cover missing MetaMask, connect and rejection, a wrong chain, a missing deployment, account and network changes, transaction success and failure, and balance and role-based UI refresh. Collect a screenshot of an actual Accord deployment and redact any exposed credentials before saving evidence.
 
-Phase 5.0 used a disposable tooling probe. The Phase 5.1 and 5.2 deployment records identify the actual contract, transaction, receipt and verified runtime bytecode for each phase. The assignment screenshot remains pending. [Phase 5.1 evidence](evidence/phase-5.1-deployment.json) · [Phase 5.2 evidence](evidence/phase-5.2-deployment.json)
+The disposable tooling probe verified the compiler and migration setup. The agreement-management, escrow and settlement records verify actual Accord deployments. The assignment screenshot remains pending. [Agreement management deployment](evidence/agreement-management-deployment.json) · [Escrow deployment](evidence/escrow-deployment.json) · [Settlement deployment](evidence/settlement-deployment.json)

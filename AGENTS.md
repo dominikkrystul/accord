@@ -8,6 +8,12 @@
 - Maintain traceability from requirements to implementation and tests. Update documentation when decisions change. Keep references, challenges and future extensions current, and mark proposals and implemented behavior explicitly.
 - Commit, push or merge only when explicitly requested.
 
+## Product documentation
+
+- Organize first-party documentation and evidence by feature. Use descriptive titles, headings, filenames and status labels. Keep numbered development phases, prompts and session details in internal coordination.
+- Write natural technical English. Describe verifiable methods and results directly. Omit filler, model and agent references, exaggerated claims and em dashes.
+- Preserve actual evidence, dates, limitations, material provenance, academic disclosures and third-party attributions. Keep operational skill documentation and vendored material intact. Check internal links and evidence paths whenever they change.
+
 ## Agent skills
 
 - `accord-smart-contract-review` for reviewing Accord designs, Solidity changes and tests against the approved roles, lifecycle and escrow accounting rules.

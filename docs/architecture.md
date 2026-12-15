@@ -6,12 +6,12 @@ The planned React and TypeScript client will use Vite and CSS. Web3.js will read
 
 The development RPC is `http://127.0.0.1:8545`, chain ID and Truffle network ID are both `1337`, and its currency is test ETH. Ganache runs the Shanghai hardfork. Truffle resolves the exact installed Solidity compiler and explicitly targets Shanghai for opcode compatibility.
 
-## Phase 5.1 contract
+## Agreement management
 
 [Accord.sol](../contracts/Accord.sol) stores agreements in a private mapping keyed by sequential IDs starting at 1. The public counter tracks successful creations, including agreements later cancelled. There is no on-chain discovery loop. Every ID-based call checks the stored ID before using the record.
 
-- The `Agreement` tuple returns `id`, `title`, `client`, `provider`, `arbiter`, `amount` in wei, `termsHash`, `deliverableHash`, `deliveryDeadline`, `reviewDeadline`, `disputeDeadline` and `status`, in that order. Deadline fields are Unix timestamps in seconds. Delivery, review and dispute data share this tuple, with the deliverable hash and the review and dispute deadlines set to zero in Phase 5.1.
-- The `AgreementStatus` enum encodes `Created` (0), `Accepted` (1), `Funded` (2), `Submitted` (3), `Disputed` (4), `Completed` (5), `Refunded` (6), `Cancelled` (7) and `Split` (8). Phase 5.1 reaches Created, Accepted and Cancelled.
+- The `Agreement` tuple returns `id`, `title`, `client`, `provider`, `arbiter`, `amount` in wei, `termsHash`, `deliverableHash`, `deliveryDeadline`, `reviewDeadline`, `disputeDeadline` and `status`, in that order. Deadlines use Unix seconds. The deliverable hash, review deadline and dispute deadline start at zero.
+- The `AgreementStatus` enum encodes `Created` (0), `Accepted` (1), `Funded` (2), `Submitted` (3), `Disputed` (4), `Completed` (5), `Refunded` (6), `Cancelled` (7) and `Split` (8). The dispute, refund and split transitions remain planned.
 
 | Implemented ABI | Responsibility |
 | --- | --- |
@@ -21,23 +21,34 @@ The development RPC is `http://127.0.0.1:8545`, chain ID and Truffle network ID 
 | `getAgreement(uint256 id) → Agreement` | Returns the complete tuple for an existing ID. |
 | `agreementCount() → uint256` | Returns the number of successful creations. |
 
-The three agreement-management writes are nonpayable. Acceptance and cancellation write only the status field. Agreement terms and participant addresses remain immutable. Truffle deploys Accord with [one migration](../migrations/1_deploy_accord.js). [Phase 5.1 deployment](evidence/phase-5.1-deployment.json)
+The three agreement-management writes are nonpayable. Acceptance and cancellation write only the status field. Agreement terms and participant addresses remain immutable. Truffle deploys Accord with one migration. [Migration](../migrations/1_deploy_accord.js) · [Agreement management deployment](evidence/agreement-management-deployment.json)
 
-## Phase 5.2 funding and deliverable registration
+## Funding and deliverable registration
 
 | Implemented ABI | Responsibility |
 | --- | --- |
 | `fundAgreement(uint256 agreementId) payable` | The original client sends the exact agreed amount before the delivery deadline. Accepted becomes Funded. Emits `AgreementFunded(uint256 indexed id, address indexed client, uint256 amount)`. This is Accord's sole payable entry point. |
 | `submitDeliverable(uint256 agreementId, bytes32 deliverableHash)` | The assigned provider registers a non-zero digest before the delivery deadline. Funded becomes Submitted, and the review deadline is set to the submission block timestamp plus 48 hours. Emits `DeliverableSubmitted(uint256 indexed id, bytes32 deliverableHash, uint256 reviewDeadline)`. This call is nonpayable and leaves custody and accounting unchanged. |
 | `getEscrow(uint256 agreementId) → (uint256 deposited, uint256 locked)` | Reads wei deposited and still locked in the agreement. A valid unfunded agreement returns zero balances. |
-| `getRecipientBalance(uint256 agreementId, address recipient) → (uint256 claimable, uint256 withdrawn)` | Reads one recipient's balances in wei. Both are zero during Phase 5.2. |
+| `getRecipientBalance(uint256 agreementId, address recipient) → (uint256 claimable, uint256 withdrawn)` | Reads one recipient's current claim and cumulative withdrawals in wei. |
 | `totalOutstandingLiabilities() → uint256` | Returns the aggregate wei obligation across all agreements. |
 
-`getEscrow` and `getRecipientBalance` use the same explicit ID check as `getAgreement`. The original `Agreement` tuple and enum values remain compatible. Deliverable registration updates `deliverableHash`, `reviewDeadline` and `status`. The dispute deadline remains zero until the dispute workflow exists.
+`getEscrow` and `getRecipientBalance` use the same explicit ID check as `getAgreement`. Deliverable registration updates `deliverableHash`, `reviewDeadline` and `status`. The dispute deadline remains zero until the dispute workflow exists. [Escrow deployment](evidence/escrow-deployment.json)
+
+## Approval and withdrawals
+
+| Implemented ABI | Responsibility |
+| --- | --- |
+| `approveDeliverable(uint256 agreementId)` | The original client approves a Submitted agreement strictly before its review deadline. Approval consumes its entire lock, credits the provider and sets Completed. Emits `AgreementSettled(uint256 indexed id, uint8 status, uint256 clientAmount, uint256 providerAmount)`. |
+| `withdraw(uint256 agreementId)` | A recipient with a positive claim for this agreement withdraws the full amount to their own address. Emits `FundsWithdrawn(uint256 indexed id, address indexed recipient, uint256 amount)` after the transfer succeeds. |
+
+Both calls are nonpayable. The private settlement helper takes the agreement, a terminal outcome and a client allocation. The authorized caller checks the source state and deadline. The helper rejects an empty lock or an allocation above it, credits only the stored participants, gives the provider the remainder, clears the lock and records the terminal status. It makes no external call. Approval supplies Completed and a client allocation of zero. Other settlement routes require their own authorization and state checks before calling this helper.
+
+Withdrawal uses Checks-Effects-Interactions and OpenZeppelin Contracts 5.5.0's storage-based `ReentrancyGuard`. It clears the claim, increases withdrawn wei and reduces total liabilities before calling `msg.sender`. A failed transfer reverts all changes and preserves the claim. The guard covers withdrawals across all agreement IDs. Withdrawal leaves the agreement status unchanged. [Settlement deployment](evidence/settlement-deployment.json) · [Security review](evidence/settlement-security-review.md)
 
 ### Wei accounting
 
-Each agreement has one private `Escrow` record containing the deposited amount, current locked amount and a mapping of recipient balances. The deposited amount records the successful deposit and serves as the baseline after funds eventually leave the locked balance. Funding records both deposits and locks from `msg.value` and increments a single contract-wide liability counter. Recipient claimable and withdrawn amounts have storage fields for later operations. There are no separate contract-wide locked or claimable counters, and none of the getters enumerates agreements or recipients.
+Each agreement has a private `Escrow` record with the original deposit, current lock and per-recipient balances. Funding records the deposit and lock from `msg.value` and increases a single aggregate liability counter. Approval replaces locked wei with claimable wei, preserving liabilities and the contract balance. A successful withdrawal replaces claimable wei with withdrawn wei, reducing liabilities and the contract balance by the same amount. The getters read individual records in constant time.
 
 ```text
 Per agreement: deposited = locked + sum of claimable + sum of withdrawn
@@ -45,20 +56,17 @@ Across agreements: outstanding liabilities = sum of locked + sum of claimable
 Contract ETH balance >= outstanding liabilities
 ```
 
-The contract balance can exceed liabilities. Forced ETH changes only the balance and creates no deposit or claim. Surplus disposition awaits a later decision. [Phase 5.2 evidence](evidence/phase-5.2-deployment.json)
+The contract balance can exceed liabilities. Forced ETH changes only the balance and creates no deposit or claim. Surplus disposition remains open. [Testing plan](testing-plan.md)
 
 ## Planned escrow operations
 
 | Planned functions | Responsibility |
 | --- | --- |
-| `approveDeliverable`, `raiseDispute`, `resolveDispute` | Enforce the participant, state and deadline for approval and dispute resolution. |
+| `raiseDispute`, `resolveDispute` | Enforce the participant, state and deadline for a dispute or arbiter decision. |
 | `claimReviewTimeout`, `claimDeliveryRefund`, `settleExpiredDispute` | Enforce timeout boundaries and allocate funds under the business rules. |
-| `withdraw` | Withdraw the caller’s allocation. |
-
-Planned settlement uses pull payments. Moving locked funds to claimable balances leaves total outstanding liabilities unchanged. A successful withdrawal reduces the claim and total liabilities and increases the recipient's withdrawn balance. The planned withdrawal applies Checks-Effects-Interactions and reentrancy protection. A failed transfer must revert the withdrawal and preserve the claim.
 
 ## Document integrity
 
 Use `crypto.subtle.digest("SHA-256", bytes)` on the browser’s secure context with locally selected files. The contract stores the resulting 32-byte hashes. Verification compares the computed digest with the registered hash and reports whether the bytes match. A match establishes correspondence with the registered content. It gives no proof of authorship, delivery quality, legal compliance or file availability. File exchange happens between participants outside Accord. The MVP excludes file uploads and IPFS.
 
-Phase 5.2 verified funding and digest registration on local Ganache. Browser ABI integration, hashing and wallet interactions remain planned. See the [business rules](business-rules.md) and [decisions](decisions.md).
+Browser ABI integration, hashing and wallet interactions remain planned. [Business rules](business-rules.md) · [Decisions](decisions.md)

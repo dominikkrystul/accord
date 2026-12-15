@@ -13,10 +13,10 @@ Use a professional business SaaS style with an English interface, responsive lay
 
 ## Wallet and transaction flow
 
-1. Detect MetaMask and check existing account permissions without prompting. Show an install hint if MetaMask is unavailable. Request access only when the user selects **Connect Wallet**.
+1. Detect MetaMask and check existing account permissions. Show an install hint if MetaMask is unavailable. Request access only when the user selects **Connect Wallet**.
 2. Check chain ID 1337 and contract availability at the deployed address. Show the account address and test ETH balance when connected. On account or chain changes, discard stale data, recheck the network and refresh.
 3. In Create Agreement, hash the selected terms file locally and submit the form through `createAgreement`. In Agreement Details, the provider selects **Accept** or **Submit Deliverable**, the client can **Fund**, **Approve** or **Dispute**, and the arbiter can **Resolve Dispute**. These actions map to `acceptAgreement`, `submitDeliverable`, `fundAgreement`, `approveDeliverable`, `raiseDispute` and `resolveDispute`. Offer cancellation, timeout claims and withdrawal only when the current role and state allow them.
-4. MetaMask prompts for write transactions. Show pending, successful, rejected and failed states and prevent duplicate submissions while awaiting a receipt. Refresh agreement data, activity and balance after confirmation. Read-only calls and local hash comparisons require no transaction.
+4. MetaMask requests a signature for write transactions. Show pending, successful, rejected and failed states and prevent duplicate submissions while awaiting a receipt. Refresh agreement data, activity and balance after confirmation. Read-only calls and local hash comparisons require no transaction.
 5. Display the role, lifecycle state, settlement and deadlines in the UI. Recheck authoritative state before presenting actions. On-chain validation remains the final authority.
 
-Academic mockups and interaction evidence are pending. Phase 5.0 displays a name and tagline at the frontend entry point.
+The current frontend displays the Accord name and tagline. UI mockups and verified wallet interactions remain pending.

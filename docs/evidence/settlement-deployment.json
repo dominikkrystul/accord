@@ -1,0 +1,122 @@
+{
+  "scope": "Accord agreement settlement and withdrawal on local Ganache",
+  "rpcUrl": "http://127.0.0.1:8545",
+  "clientVersion": "Ganache/v7.9.2/EthereumJS TestRPC/v7.9.2/ethereum-js",
+  "chainId": 1337,
+  "networkId": 1337,
+  "toolchain": {
+    "node": "v22.23.2",
+    "truffle": "5.11.5",
+    "solc": "0.8.30+commit.73712a01.Emscripten.clang",
+    "evmTarget": "shanghai",
+    "openZeppelinContracts": "5.5.0"
+  },
+  "migration": "migrations/1_deploy_accord.js",
+  "address": "0x3D4c4e0F7D500A1c38275016fF5C72fA5dA33aE9",
+  "transactionHash": "0x9ca2918148d1d1038e48e65280a2f7929dd6a525f5aa1fba97ec9c48237d7db2",
+  "receipt": {
+    "status": "success",
+    "blockNumber": 685,
+    "blockHash": "0xb75cd7135b7d2b844d1623d294179cb5c70e525cd57ab127b558afdfdfe917da",
+    "gasUsed": 2045375,
+    "deploymentValueWei": "0"
+  },
+  "bytecode": {
+    "creationInputMatchesCompiledBytecode": true,
+    "runtimeMatchesCompiledDeployedBytecode": true,
+    "runtimeBytes": 9154,
+    "runtimeSha256": "765b48e6a7d8cac8be6f9cd196a2d84f38062495ff512af9274a0a987dee8644"
+  },
+  "flow": {
+    "agreementId": "1",
+    "termsHash": "0x0f19471c0459adec01950510688e0e15d93650024d44e855088ecc67b525ae5d",
+    "deliverableHash": "0x492627d4cb3f3fe5cd4177788ec99df57b3a0084ff7a5fd1d6eef8805357a3d2",
+    "deliveryDeadline": 1797507544,
+    "reviewDeadline": 1797679887,
+    "steps": [
+      {
+        "event": "AgreementCreated",
+        "transactionHash": "0x1a14173072ad250c53004eca93e2656f3d029508c214777bb16cf5d03097c987",
+        "blockNumber": 686,
+        "blockTimestamp": 1797507086,
+        "resultingStatus": "0",
+        "depositedWei": "0",
+        "lockedWei": "0",
+        "claimableWei": "0",
+        "withdrawnWei": "0",
+        "liabilitiesWei": "0",
+        "contractBalanceWei": "0"
+      },
+      {
+        "event": "AgreementAccepted",
+        "transactionHash": "0xfb0eb0ad85e90bffcef34419ce0b9ae9cc4fd6feda3661467079047e58c9a9d7",
+        "blockNumber": 687,
+        "blockTimestamp": 1797507086,
+        "resultingStatus": "1",
+        "depositedWei": "0",
+        "lockedWei": "0",
+        "claimableWei": "0",
+        "withdrawnWei": "0",
+        "liabilitiesWei": "0",
+        "contractBalanceWei": "0"
+      },
+      {
+        "event": "AgreementFunded",
+        "transactionHash": "0x3691ca975d6b86fdc7a8e6b9db6cc46ef00a3608976258a0e4747ef553198dc6",
+        "blockNumber": 688,
+        "blockTimestamp": 1797507086,
+        "resultingStatus": "2",
+        "depositedWei": "9007199254740993",
+        "lockedWei": "9007199254740993",
+        "claimableWei": "0",
+        "withdrawnWei": "0",
+        "liabilitiesWei": "9007199254740993",
+        "contractBalanceWei": "9007199254740993"
+      },
+      {
+        "event": "DeliverableSubmitted",
+        "transactionHash": "0x48eebe514e720dd44257a594854f5e75da80e28d2aae4dd14f51327347f881e4",
+        "blockNumber": 689,
+        "blockTimestamp": 1797507087,
+        "resultingStatus": "3",
+        "depositedWei": "9007199254740993",
+        "lockedWei": "9007199254740993",
+        "claimableWei": "0",
+        "withdrawnWei": "0",
+        "liabilitiesWei": "9007199254740993",
+        "contractBalanceWei": "9007199254740993"
+      },
+      {
+        "event": "AgreementSettled",
+        "transactionHash": "0xf13c734fac4dbe0e346742f08172bcd9f4c77e8c7c27d32f7d832a4a1e8aaaee",
+        "blockNumber": 690,
+        "blockTimestamp": 1797507087,
+        "resultingStatus": "5",
+        "depositedWei": "9007199254740993",
+        "lockedWei": "0",
+        "claimableWei": "9007199254740993",
+        "withdrawnWei": "0",
+        "liabilitiesWei": "9007199254740993",
+        "contractBalanceWei": "9007199254740993"
+      },
+      {
+        "event": "FundsWithdrawn",
+        "transactionHash": "0x495f27c35175fa5bdf440297f0f243fbf1c71ed4f38cc8bf802d0c27321f5e7c",
+        "blockNumber": 691,
+        "blockTimestamp": 1797507087,
+        "resultingStatus": "5",
+        "depositedWei": "9007199254740993",
+        "lockedWei": "0",
+        "claimableWei": "0",
+        "withdrawnWei": "9007199254740993",
+        "liabilitiesWei": "0",
+        "contractBalanceWei": "0"
+      }
+    ],
+    "providerPayoutWei": "9007199254740993",
+    "withdrawalGasCostWei": "147090000411852",
+    "finalStatus": "Completed",
+    "remainingLiabilitiesWei": "0",
+    "finalContractBalanceWei": "0"
+  }
+}

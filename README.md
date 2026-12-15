@@ -4,7 +4,7 @@
 
 *Accord: A Decentralized Platform for Business Agreements and Automated Escrow Payments* is an individual HSLU Blockchain Technology project (BCHAIN.H2601). The planned Ethereum DApp holds escrow for independent business agreements and supports deliverable verification, payment release and dispute handling.
 
-Phase 5.2 provides agreement management, exact-wei funding and deliverable digest registration on local Ganache. Escrow remains locked in this intermediate build. The frontend is a minimal React and TypeScript page. [Project status](docs/project-status.md)
+Accord supports agreement management, exact-wei funding, deliverable registration, client approval and provider withdrawal on local Ganache. Recovery for missed deliveries, unresolved reviews and disputes remains planned. The frontend is a React and TypeScript scaffold. [Project status](docs/project-status.md)
 
 ## Setup
 
@@ -36,7 +36,7 @@ npm run ganache
 | Currency | Test ETH |
 | Hardfork / Solidity EVM target | Shanghai |
 
-Use a local test wallet and test ETH only. Ganache gives disposable accounts to the running session and prints their credentials. Keep these out of Git, logs and screenshots. Stop Ganache with Ctrl+C to discard the in-memory chain. Keep it running while testing, deploying or connecting MetaMask to a deployment in a later phase.
+Use a local test wallet and test ETH only. Ganache prints disposable account credentials. Keep these out of Git, logs and screenshots. Keep Ganache running while testing or using a local deployment. Stop it with Ctrl+C to discard the in-memory chain.
 
 From the repository root in another terminal:
 
@@ -50,7 +50,7 @@ From the repository root in another terminal:
 | `npm run lint` | Lint the frontend source. |
 | `npm run typecheck` | Check frontend types without emitting files. |
 
-On the verified Apple Silicon setup, Ganache uses its bundled JavaScript fallback because the native µWS binary is unavailable for the Node ABI. Truffle and Ganache are retained for course compatibility and are intended for local use. [Contract interface](docs/architecture.md#phase-52-funding-and-deliverable-registration) · [Test coverage](docs/testing-plan.md) · [Intermediate deployment evidence](docs/evidence/phase-5.2-deployment.json)
+On the verified Apple Silicon setup, Ganache uses its bundled JavaScript fallback because the native µWS binary is unavailable for the Node ABI. Truffle and Ganache are retained for course compatibility and local use. [Contract interface](docs/architecture.md) · [Test coverage](docs/testing-plan.md) · [Settlement deployment](docs/evidence/settlement-deployment.json)
 
 ## Repository guide
 
