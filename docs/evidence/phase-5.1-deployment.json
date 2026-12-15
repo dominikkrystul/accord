@@ -1,0 +1,32 @@
+{
+  "scope": "Accord Phase 5.1 intermediate deployment",
+  "rpcUrl": "http://127.0.0.1:8545",
+  "client": "Ganache/v7.9.2/EthereumJS TestRPC/v7.9.2/ethereum-js",
+  "chainId": 1337,
+  "networkId": 1337,
+  "runtimeVersions": {
+    "node": "v22.23.2",
+    "truffle": "5.11.5",
+    "solc": "0.8.30+commit.73712a01.Emscripten.clang",
+    "evmTarget": "shanghai"
+  },
+  "migration": "migrations/1_deploy_accord.js",
+  "address": "0x53b2cCec524376fEDBe94d287B0aF63f63330BB8",
+  "transactionHash": "0x9b62568683ad3f57132e4d007a2181104995ef1e2b738fd923a7d40c4dfd8b86",
+  "receipt": {
+    "status": "success",
+    "blockNumber": 64,
+    "blockHash": "0x5c94bcb9e10a61a1bea03621b382640fee642ba1a88ef3bc793c6cf2eb35a2ea",
+    "blockTimestamp": 1797331437,
+    "gasUsed": 1245132,
+    "deploymentValueWei": "0"
+  },
+  "verification": {
+    "creationInputMatchesCompiledBytecode": true,
+    "runtimeMatchesCompiledDeployedBytecode": true,
+    "runtimeBytes": 5539,
+    "runtimeSha256": "67fd8200a31da8757fc3021ffa955c33fde5280c0f738eacb1275db11d1e7efd",
+    "agreementCount": 0,
+    "balanceWei": "0"
+  }
+}
