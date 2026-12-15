@@ -1,6 +1,6 @@
 # Accord · Financial Precision
 
-Direction A is the selected foundation. The refined design awaits visual approval. [Before and after](../docs/ui-design.md#before-and-after) · [Current screenshots](../docs/ui-design.md#ui-mockups--screenshots--drawings)
+The approved Financial Precision design is preserved here as a prototype. [Run the React application](../README.md#run-the-application) for the interactive simulation. [Before and after](../docs/ui-design.md#before-and-after) · [Prototype screenshots](../docs/ui-design.md#approved-prototype)
 
 ## Open the prototype
 

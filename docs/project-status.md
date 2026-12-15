@@ -4,14 +4,14 @@
 | --- | --- |
 | R1 Agreement management | Verified on Ganache. Clients create and cancel agreements, providers accept the terms digest, and agreements can be read by ID. [Agreement management deployment](evidence/agreement-management-deployment.json) |
 | R2 Escrow funding | Verified on Ganache. The client deposits the exact wei amount once. The contract records each agreement's deposit and lock and tracks aggregate liabilities. [Escrow deployment](evidence/escrow-deployment.json) |
-| R3 Deliverable verification | Digest registration and the 48-hour review deadline are verified on-chain. Browser file hashing and comparison remain planned. |
+| R3 Deliverable verification | Digest registration and the 48-hour review deadline are verified on-chain. The browser compares example or manually supplied digests. File hashing and live retrieval remain pending. |
 | R4 Conditional payment release | Client approval, permissionless review timeout and provider withdrawal are verified on Ganache. [Complete lifecycle deployment](evidence/complete-lifecycle-deployment.json) |
 | R5 Disputes and refunds | Dispute opening, both arbiter decisions, delivery refunds, dispute timeout splits and withdrawals are verified on Ganache. [Complete lifecycle deployment](evidence/complete-lifecycle-deployment.json) |
-| Frontend and course delivery | The React scaffold builds. [Financial Precision](ui-design.md#before-and-after) is the selected foundation. Its [refined prototype](testing-plan.md#interface-prototypes) awaits visual approval. Wallet integration, live file verification and presentation remain pending. [Assignment requirements](assignment-requirements.md) |
+| Frontend and course delivery | The [React application](ui-design.md#application-screens) implements the approved Financial Precision design. [Frontend checks](testing-plan.md#frontend-application) cover a development simulation. MetaMask, live contract reads and writes, browser hashing, the presentation and the end-to-end demo remain pending. [Assignment requirements](assignment-requirements.md) |
 
 ## Interface design
 
-[UI/UX Design](ui-design.md) documents the comparison, role flows and proposed visual foundations. The [isolated prototype](../design/README.md) uses fictional data only. Modern Business Workspace and Premium Institutional were rejected. The [original comparison](evidence/interface/index.html) remains available as historical evidence. The [initial dependency assessment](evidence/browser-dependencies.md) identifies a Zod advisory in the proposed Web3.js path. Reassess the actual adapter before handling live inputs.
+[UI/UX Design](ui-design.md) records the implemented role flows and screens. The [application](../frontend/src/App.tsx) runs independently of the prototype. The [isolated prototype](../design/README.md) uses fictional data only. Modern Business Workspace and Premium Institutional were rejected. The [original comparison](evidence/interface/index.html) remains available as historical evidence. The [built frontend](evidence/browser-dependencies.md#application-bundle) excludes Web3.js, abitype and Zod. Reassess the live adapter and provider inputs before connecting a wallet.
 
 ## Current verification
 
@@ -21,11 +21,12 @@
 | `npm run test` | 95 passed, 0 failed. All 91 baseline cases plus four [stateful and callback checks](testing-plan.md#stateful-and-callback-checks). |
 | `npm run deploy` | One Accord migration on Ganache 7.9.2 at `127.0.0.1:39627` in the clean test copy, chain ID and network ID 1337. |
 | Deployment and transaction checks | The fresh deployment verified the successful receipt, 11,417-byte matching runtime and 39 transactions across all six settlement paths. Each fully withdrawn agreement left zero registered liabilities and contract balance. |
-| `npm run lint`, `npm run typecheck`, `npm run build` | Passed on the unchanged frontend scaffold. |
+| `npm run lint`, `npm run typecheck`, `npm run build` | Passed for the React application with unchanged dependency pins. |
+| Frontend rules and browser | Nine [frontend tests](../frontend/test/agreements.test.mjs) passed. Chromium exercised all nine agreement states and six settlement routes with simulated data. |
 | Static analysis | Slither 0.11.5 ran 101 detectors. It reported ten low-impact timestamp findings and twelve informational findings, with no medium or high findings. The earlier `locked-ether` alert remains absent. |
 | Git ignore checks | Truffle artifacts, frontend output, Ganache database paths, dependencies, coverage and wallet export paths are ignored. |
 
-**Ready for local frontend integration with documented non-blocking limitations.** Reviewed `937dc72fdf897972d27c8e76b7eda399079a778e` on 2026-12-15. The [security assessment](evidence/contract-security-assessment.md) records the unresolved npm advisories and scope. The [receipt and transaction trace](evidence/contract-verification.json) and [Ganache screenshot](evidence/ganache-deployment.png) identify the disposable block 1 deployment. Seven successful withdrawals left zero wei outstanding. The test node was stopped. Use a fresh deployment for the [frontend interface](architecture.md#frontend-integration-contract).
+**Contract verification.** Reviewed `937dc72fdf897972d27c8e76b7eda399079a778e` on 2026-12-15. The [security assessment](evidence/contract-security-assessment.md) records the unresolved npm advisories and scope. The [receipt and transaction trace](evidence/contract-verification.json) and [Ganache screenshot](evidence/ganache-deployment.png) identify the disposable block 1 deployment. Seven successful withdrawals left zero wei outstanding. The test node was stopped. Use a fresh deployment for the [frontend interface](architecture.md#frontend-integration-contract).
 
 The earlier 91-test build used port 8545 for migration and 8546 for lifecycle verification. The complete-lifecycle deployment at `0xAC0Fa2abf7c64A95E273D103460e98cC29Df4576` is a local test deployment on chain and network ID 1337. All timeout paths require an explicit transaction. A recipient that always rejects ETH can still have an inaccessible claim. Restarting in-memory Ganache requires a fresh migration. [Deployment record](evidence/complete-lifecycle-deployment.json) · [Security review](evidence/dispute-resolution-security-review.md) · [Testing plan](testing-plan.md)
 

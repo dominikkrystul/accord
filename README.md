@@ -2,9 +2,9 @@
 
 **Programmable business agreements.**
 
-*Accord: A Decentralized Platform for Business Agreements and Automated Escrow Payments* is an individual HSLU Blockchain Technology project (BCHAIN.H2601). The planned Ethereum DApp holds escrow for independent business agreements and supports deliverable verification, payment release and dispute handling.
+*Accord: A Decentralized Platform for Business Agreements and Automated Escrow Payments* is an individual HSLU Blockchain Technology project (BCHAIN.H2601). Its Ethereum contract holds each agreement's payment in escrow, records document digests and enforces the settlement rules.
 
-Accord supports agreement management, exact-wei funding, deliverable registration, client approval, arbiter awards, refunds, permissionless timeouts and recipient withdrawals on local Ganache. The frontend remains a React and TypeScript scaffold. [Project status](docs/project-status.md)
+Accord supports agreement management, exact-wei funding, deliverable registration, client approval, arbiter awards, refunds, permissionless timeouts and recipient withdrawals on local Ganache. The React application implements these interactions with a local simulation. MetaMask, live reads, signing and file hashing remain pending. [Project status](docs/project-status.md)
 
 ## Setup
 
@@ -22,6 +22,17 @@ npm ci
 
 ## Development
 
+### Run the application
+
+Run `npm run dev` at the repository root and open the URL printed by Vite, usually [localhost:5173](http://localhost:5173/). No chain or wallet is required. **Simulation** identifies fictional accounts, agreements and test ETH. The browser keeps changes in memory until reload. Use fictional inputs only. A built application starts with live access unavailable. Choose **Open simulation** to opt in.
+
+- Inspect #126 as the client, #125 as the provider or #124 as the arbiter. Follow **Review withdrawal** for #123.
+- In **Agreements**, look up public ID 116, 115 or 114 for the three permissionless timeouts. The wallet control switches accounts and connection states. **Advance 24 hours** moves the sample clock without settling anything.
+- In **New agreement**, use **Fill sample**, review the details and select a simulation outcome. A confirmed creation adds the assigned addresses to the account selector. Switch accounts to continue the agreement.
+- **Verify document** compares example values or a supplied test digest. A selected local file contributes its name and size only. [Application screens](docs/ui-design.md#application-screens) · [Frontend checks](docs/testing-plan.md#frontend-application)
+
+### Run the contract tests
+
 Start the local blockchain in one terminal.
 
 ```sh
@@ -38,14 +49,17 @@ npm run ganache
 
 Use a local test wallet and test ETH only. Ganache prints disposable account credentials. Keep these out of Git, logs and screenshots. Keep Ganache running while testing or using a local deployment. Stop it with Ctrl+C to discard the in-memory chain.
 
-From the repository root in another terminal:
+### Project commands
+
+Run these commands from the repository root. Only the Truffle tests and deployment require a running Ganache instance.
 
 | Command | Purpose |
 | --- | --- |
 | `npm run compile` | Compile with the pinned Solidity compiler. |
 | `npm test` | Run Truffle tests against the development network. |
 | `npm run deploy` | Run Truffle migrations against the development network. Keep Ganache running. |
-| `npm run dev` | Serve the Vite scaffold. Open the local URL printed by Vite. |
+| `npm run dev` | Serve the application in simulation mode. |
+| `node --test frontend/test/agreements.test.mjs` | Check the frontend rules and simulated ledger without Ganache. |
 | `npm run build` | Build the frontend to `frontend/dist/`. |
 | `npm run lint` | Lint the frontend source. |
 | `npm run typecheck` | Check frontend types without emitting files. |
@@ -68,7 +82,7 @@ The verifier writes receipt gas, bytecode checks and step ledgers to `build/cont
 
 - [AGENTS.md](AGENTS.md) records persistent development instructions.
 - `contracts/`, `migrations/` and `test/` are the Truffle entry points. `scripts/` is reserved for project scripts.
-- [Review Financial Precision](docs/ui-design.md#before-and-after) or [run the isolated prototype](design/README.md). The design awaits visual approval. All wallet and agreement data are fictional.
-- `frontend/` is the Vite workspace. Its starter page and stylesheet live under `src/`.
-- Start with the [assignment requirements](docs/assignment-requirements.md), [product requirements](docs/requirements.md), [business rules](docs/business-rules.md) and [architecture](docs/architecture.md). The [UI design](docs/ui-design.md), [testing plan](docs/testing-plan.md) and [decisions](docs/decisions.md) capture planned implementation details.
+- [Financial Precision](docs/ui-design.md#before-and-after) is the approved foundation. The [isolated prototype](design/README.md) is retained as design evidence.
+- [Frontend source](frontend/src/) contains the application, contract types, development adapter and styles. [Frontend architecture](docs/architecture.md#front-end)
+- Start with the [assignment requirements](docs/assignment-requirements.md), [product requirements](docs/requirements.md), [business rules](docs/business-rules.md) and [architecture](docs/architecture.md). The [UI design](docs/ui-design.md), [testing plan](docs/testing-plan.md) and [decisions](docs/decisions.md) describe the implementation, verified behavior and remaining integration work.
 - The [reference register](docs/references.md), [challenges](docs/challenges.md), [future extensions](docs/future-extensions.md) and [evidence directory](docs/evidence/) support the design document and eventual demonstration.

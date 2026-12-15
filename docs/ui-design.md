@@ -1,8 +1,8 @@
 # UI/UX Design
 
-**Financial Precision is the selected foundation. The refined design awaits visual approval.** [Open the prototype](../design/README.md) · [Before and after](#before-and-after) · [Screenshots](#ui-mockups--screenshots--drawings)
+**Financial Precision is the approved foundation for the React application.** [Application screens](#application-screens) · [Role and state rules](#state-and-action-matrix) · [Prototype comparison](#before-and-after)
 
-The prototype uses fictional records and simulated wallet responses. The journeys below describe the proposed application. The [Front-End design](architecture.md#front-end) maps controls to the verified contract.
+The application simulates agreement activity with fictional accounts and test ETH. [Front-End](architecture.md#front-end) describes the implemented data flow and planned connection to the verified contract.
 
 ## User Roles
 
@@ -25,21 +25,29 @@ The three primary destinations correspond to checking obligations, finding a rec
 | Destination | What a user can do |
 | --- | --- |
 | Overview | Trace 8.75 test ETH in custody to the three agreements with locks. Open the separate 0.84 test ETH withdrawal. Review five open decisions in deadline order or switch to Activity for confirmed events. |
-| Agreements | Search by title, ID or address and combine status or balance with role. Each row identifies the parties, amount, deadline and next action. Reset an empty search or look up a public ID outside the assigned list. |
-| Verify document | Choose an agreement, terms or registered delivery and a sample file. Verification from a specific record carries its ID and document type. No signature is needed. |
-| New agreement | From Overview or Agreements, enter the public title, amount, UTC cutoff, participant addresses and terms file in one form. Review the exact amount and all immutable fields before wallet confirmation. |
+| Agreements | Search by title, ID or address and combine status or balance with role. Each row identifies the agreement, role, amount, status, deadline and next action. Open a record for full participant addresses. Reset an empty search or look up a public ID outside the assigned list. |
+| Verify document | Select an agreement and compare its terms or delivery digest with a sample or a supplied test digest. Opening verification from a record selects its ID and document type. No signature is needed. |
+| New agreement | From Overview or Agreements, enter the public title, amount, UTC cutoff, participant addresses and terms file in one form. Review the exact amount and all immutable fields before confirming the simulation. |
 | Agreement details | Open a row to see the current role, amount, status, cutoff, eligible actions and consequences. Compare claimable and withdrawn funds by recipient. Expand the payment breakdown, participant addresses, digests and event metadata as needed. |
-| Wallet | The address in the header opens the connection preview. Check the full address, network and wallet balance here. Account permission and signing are separate decisions. |
+| Wallet | The header opens simulation settings. Check the address and network, switch accounts, choose a connection state or advance the clock by 24 hours. |
 
 ## Steps
 
+The steps describe the intended contract workflow. The [simulation](#simulation-controls) uses test digests and fictional receipts. It never requests a signature or spends gas.
+
 1. **Create and agree (R1).** Confirm both the provider and arbiter off-chain. Use a public title without sensitive information, three distinct nonzero wallets, an exact positive amount and a future delivery time. Select the agreed terms file. The planned browser computes SHA-256 locally and never uploads the file. Review the full addresses, UTC cutoff, wei amount and SHA-256 before registering. Creation costs gas. It does not deposit the payment. The provider should independently compare the terms before accepting.
 2. **Fund and register delivery (R2, R3).** The client checks the remaining work window and funds exactly once. The provider confirms the lock, exchanges the deliverable outside Accord and registers its digest. Submission starts a 48-hour review and closes the delivery refund route.
-3. **Check and decide (R3, R4).** Compare the local file with the registered SHA-256. A [match](evidence/financial-precision/verification-match-mobile-full.png) supports byte correspondence. It proves neither authorship, authenticity, delivery quality, legal enforceability nor continued availability. On a mismatch, check the version and agreement with the sender. File selection and comparison do not pause a deadline. Approval makes the provider's claim available.
+3. **Check and decide (R3, R4).** A match between a locally computed SHA-256 digest and the registered digest supports byte correspondence under the security assumptions of SHA-256. It cannot establish authorship, quality, legal validity, availability or confidentiality. The [simulated comparison](evidence/application/verify-mobile.png) checks only the displayed values. On a mismatch, check the version and agreement with the sender. File selection and comparison do not pause a deadline. Approval makes the provider's claim available.
 4. **Resolve an exception (R5).** A client can dispute before the review cutoff. The arbiter has 72 hours from dispute inclusion to decide. If the decision window closes, a submitted transaction can split the deposit. Each recipient withdraws independently.
 5. **Collect (R4, R5).** Compare the outstanding claim with the two withdrawn shares. A closed agreement can still have a claim. Only a successful withdrawal pays the recipient. A failed withdrawal preserves the claim and may consume gas.
 
-### Wallet and transaction flow
+### Simulation controls
+
+Use **Fill sample** for a fictional agreement or enter a title, payment, cutoff and two addresses. The sample selector supplies a test digest. Local file selection shows the name and size and requires a separate test digest. No file bytes are read or uploaded. The comparison updates as soon as both values are available. Changing the selected agreement or document type clears the previous comparison.
+
+The confirmation dialog lists the amount in test ETH and wei, applicable addresses, deadline and consequences. **Confirm simulation** uses the chosen outcome. Rejection creates no receipt. A simulated revert or network failure leaves the agreement unchanged. Pending requests block duplicate submission. Successful settlement creates recipient claims. Their withdrawals appear separately in Activity.
+
+### Planned wallet and transaction flow
 
 On load, check for MetaMask and existing account permissions without prompting. If missing, explain where to obtain MetaMask. Request access only from **Connect wallet**. Check chain, network and the current deployment before loading the workspace. A wrong network or missing deployment blocks writes. On account or network changes, clear previous data and pending prompts, discard stale responses, then verify and reload. Never ask for wallet secrets.
 
@@ -65,9 +73,27 @@ Show **Withdraw** only for a positive claim on that ID. Omit unavailable writes 
 
 ## UI Mockups / Screenshots / Drawings
 
-All images below are Chromium captures of the same fictional account on 15 December 2026. Select a size for the original PNG.
+### Application screens
 
-| Current screen | 1440 × 900 | 1280 × 800 | 390 × 844 |
+Chromium captured these five screens on 15 December 2026 using the default simulation account. Desktop images show 1440 × 900. Mobile images use 390 × 844 with full-page captures for details and the two forms. [Browser verification](testing-plan.md#frontend-application)
+
+| Screen | Desktop | Mobile | What to inspect |
+| --- | --- | --- | --- |
+| Overview | [Desktop](evidence/application/overview-desktop.png) | [Mobile](evidence/application/overview-mobile.png) | Assigned locks and personal claims above the deadline queue. |
+| Agreements | [Desktop](evidence/application/agreements-desktop.png) | [Mobile](evidence/application/agreements-mobile.png) | Assigned records with search, role and status filters. |
+| Agreement #126 | [Desktop](evidence/application/details-desktop.png) | [Mobile](evidence/application/details-mobile.png) | Delivery review, custody, recipient balances and the actual path to Submitted. |
+| New agreement | [Desktop](evidence/application/create-desktop.png) | [Mobile](evidence/application/create-mobile.png) | Sample terms selected before financial review. |
+| Verify document | [Desktop](evidence/application/verify-desktop.png) | [Mobile](evidence/application/verify-mobile.png) | A simulated digest match for the delivery on #126. |
+
+The overview groups two balances under one heading. A label and drill-down link distinguish escrow across all assigned roles from the connected wallet's own claims. Aligned figures, named deadlines and compact status marks make the register easier to scan. The text remains meaningful without color.
+
+On agreement details, the lifecycle follows actual state changes. A cancellation can follow creation or acceptance. A delivery refund skips submission. Arbitration and split settlement include the dispute. A withdrawal changes the ledger and activity history without adding an agreement state. The current decision sits beside the recipient allocation on wide screens. The mobile layout puts the decision first. The verification result appears before the full digests so a phone user can see it without reading hexadecimal strings.
+
+### Approved prototype
+
+These older Chromium captures show the same fictional account in the [isolated prototype](../design/README.md) on 15 December 2026.
+
+| Prototype screen | 1440 × 900 | 1280 × 800 | 390 × 844 |
 | --- | --- | --- | --- |
 | Overview | [Desktop](evidence/financial-precision/overview-desktop.png) | [Laptop](evidence/financial-precision/overview-laptop.png) | [Mobile](evidence/financial-precision/overview-mobile.png) |
 | Agreements | [Desktop](evidence/financial-precision/agreements-desktop.png) | [Laptop](evidence/financial-precision/agreements-laptop.png) | [Mobile](evidence/financial-precision/agreements-mobile.png) |
@@ -93,17 +119,17 @@ The [original proposals](evidence/interface/index.html) remain as historical evi
 
 The [Accord mark](../design/assets/accord.svg) uses two equal, opposing shapes separated by one continuous line. They represent two parties agreeing on the same terms. The gap remains two pixels wide at the centre of a 16 px favicon. Pair the mark with the tightly spaced Accord wordmark in Public Sans. Reserve *Programmable business agreements.* for contexts where the product needs an introduction.
 
-| Foundation | Proposed values and use |
+| Foundation | Application values and use |
 | --- | --- |
-| Neutral surfaces | White #FFFFFF canvas, #F7F7F8 hover and review surfaces, #E6E6E9 rules and #929399 input borders. Use 1 px strokes, 6 px corners and a 10 px dialog radius. Only the modal has a backdrop. |
-| Text and actions | #191A1E text and primary buttons, #4B4D55 secondary data, #65676E supporting text. The mark, actionable links and focus use #354ED2. Active navigation uses an ink underline. |
+| Neutral surfaces | White #FFFFFF canvas, #F7F8FA summary and review surfaces, #E4E6EB rules and #888C97 input borders. Controls use 6 px corners and dialogs use 10 px corners. |
+| Text and actions | #191A1E text and primary buttons, #494C56 secondary data and #626570 supporting text. The mark, links, focus and current lifecycle underline use #354ED2. |
 | Status | #13734B for a match or completion, #94530A for disputes and #B42339 for errors, mismatches and elapsed deadlines. Words identify every state. Completion alone gives no evidence of withdrawal. |
-| Type | One local Public Sans variable font. Metadata 12–13 px, rows and controls 14–16 px, section headings 18 px, page titles 24–28 px and prominent balances 26–44 px. Weights 400, 500, 550 and 600, with 650 for the wordmark. Tabular figures align amounts, IDs and times. |
-| Layout | 1080 px maximum for records, 620 px for forms. Align the decision and financial allocation in two columns. Spacing uses 4 px increments with smaller 6 and 10 px control gaps. Use 15–18 px outline icons for controls and disclosure. |
-| Responsive behavior | Narrow the register through 1150 px. At 850 px and below, navigation wraps onto its own line, rows become stacked records and the detail columns merge. At 650 px, balances share a row above creation. At 388 px and below, amount and delivery time stack. Full identifiers wrap. |
+| Type | Local Public Sans with tabular figures. Metadata uses 12–13 px, rows and controls 14–16 px, section headings 17–18 px, page headings 24–29 px and overview balances up to 43 px. |
+| Layout | 1100 px maximum for records and 640 px for forms. The two-column structure keeps decisions near payment allocation and documents near participant addresses. |
+| Responsive behavior | At 880 px and below the navigation takes its own line and rows become stacked records. Detail columns merge at 700 px. The payment and UTC input stack at 420 px. |
 | Interaction | Keyboard focus has a 2 px blue outline. Native disclosure controls expose complete values and Copy reports success or a manual fallback. Forms focus the first invalid field. Dialogs restore focus on dismissal. Announce verification and transaction outcomes. |
-| Motion | A 120 ms chevron rotation indicates expansion and a 120 ms opacity change introduces confirmation. Reduced motion removes both. Navigation, errors, status text and money values update directly. |
+| Motion | 150 ms transitions give feedback on navigation, press and disclosure. Dialogs enter over 170 ms. Reduced motion disables CSS transitions and animations. Amounts update without interpolation. |
 
 For classroom projection, show one record at a time and enlarge the decision or payment area when needed. Reuse the local typeface and vector mark for offline diagrams. Keep locked, claimable and withdrawn funds distinct in any future lifecycle explanation. The 15-minute slot reserves 12 minutes for presentation and 3 for questions. Presentation production remains pending.
 
-[Styles](../design/style.css) · [Visual references and licenses](references.md#interface-references) · [Browser checks and limitations](testing-plan.md#interface-prototypes)
+[Application styles](../frontend/src/styles/) · [Visual references and licenses](references.md#interface-references) · [Browser checks and limitations](testing-plan.md#frontend-application)

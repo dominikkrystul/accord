@@ -75,6 +75,40 @@ A fresh archive of the reviewed commit with the current verifier, tests and fixt
 
 The [new trace](evidence/contract-verification.json) verifies the deployment at block 1, all six routes and seven gas-adjusted payouts. Run the [reproduction commands](../README.md#reproduce-the-lifecycle-verification) before other activity on a fresh node. The [deployment screenshot](evidence/ganache-deployment.png) shows live Ganache RPC responses queried from Terminal and the runtime comparison against the compiled artifact.
 
+## Frontend application
+
+On 2026-12-15, TypeScript, ESLint and the Vite build passed. Run `npm run typecheck`, `npm run lint`, `npm run build` and `node --test frontend/test/agreements.test.mjs` at the repository root. The nine [frontend tests](../frontend/test/agreements.test.mjs) passed. They use Node's test runner and Vite's TypeScript loader with listening sockets disabled. The tests check exact conversion through uint256 max, fixture coverage, per-wallet balances, boundaries at one second before, at and after the cutoff, invalid creation and writes, six settlements, withdrawal isolation, odd wei and independent document examples.
+
+Separately, `npm run compile` reported up-to-date artifacts. `npm test` passed all 95 existing Truffle tests on a disposable local Ganache at chain ID 1337. The Node.js fallback warning for µWS persisted. The node was stopped. Solidity, migrations, contract tests, Truffle settings and dependency pins had no Git diff. The SHA-256 values below matched the pre-implementation checks.
+
+| Input | SHA-256 |
+| --- | --- |
+| `contracts/Accord.sol` | `65f0a820186125b38bdcd9dc0652b0276901aa53c1c6e15f792ab3f6658627bb` |
+| `JSON.stringify` of the ABI in `build/contracts/Accord.json` | `fdb2f5d937675d840370c5baeca58af9d55074a47e3b5e08284b85500fc67231` |
+
+### Browser interactions
+
+Playwright CLI 0.1.26 and Chromium headless shell 156.0.8078.4 exercised the application served by `npm run dev`. All nine browser scenarios passed on the final run. Use [the simulation controls](../README.md#run-the-application) to reproduce the flows. A full reload restores the fixtures.
+
+| Scope | Actions and observed results |
+| --- | --- |
+| R1 and navigation | Followed the three-lock link, combined role and status filters, reset an empty result, searched by ID and address, navigated back, opened a public ID, handled a missing record and expanded activity. All 15 IDs displayed the expected status, lifecycle endpoint and available operations. |
+| R1–R4 | Checked empty and duplicate fields, zero address, negative amount and deadline equality. Reviewed and created a one-wei agreement. The provider could not accept mismatched terms. Switched accounts for acceptance, funding, submission, approval and the final withdrawal. The terminal status remained Completed. |
+| R3 | Compared example terms and delivery, a changed file, an unreadable sample and a missing digest. Selected local file metadata with a supplied test digest. Switching document type cleared the previous comparison. These checks do not establish SHA-256 correctness. |
+| R4 and R5 | Cancelled #127. Disputed #126 and awarded the client. Awarded the provider on #124. Opened #116, #115 and #114 as an unrelated wallet and executed the three timeout routes. Both split recipients withdrew independently. The unrelated caller had no claim. |
+| Wallet and transaction states | Checked missing, disconnected, loading, wrong-network and failed states, recovery, an unassigned account and a live-mode request without an adapter. Advancing the clock opened a timeout without automatic settlement. Pending confirmation prevented duplicate submission. Rejection, revert and network failure preserved the #123 claim and confirmed history. Withdrawal removed that claim from the overview. |
+| Interaction and rendering | Checked skip navigation, keyboard activation, first-invalid-field focus, dialog containment, Escape and focus restoration, keyboard disclosure and reduced motion. The app made no observed off-origin requests and raised no page exceptions during the final checks. [Bundle inspection](evidence/browser-dependencies.md#application-bundle) |
+
+### Visual and accessibility review
+
+The [application captures](ui-design.md#application-screens) retain five desktop and five mobile examples. Chromium checked all five screens at 1440 × 900, 1280 × 800, 1024 × 768, 768 × 1024, 390 × 844 and 320 × 720. The review used the [approved prototype](ui-design.md#approved-prototype) and [visual references](references.md#react-application).
+
+- The initial rendering repeated IDs at tablet width and left the meaning of the two totals implicit. Grouped the balances with scope labels, removed the duplicate IDs, named the desktop cutoffs, compacted the activity timeline and moved the comparison result above the long digests.
+- The next phone rendering clipped the time field and broke wallet addresses just before the last character in the settlement review. Stacked narrow date inputs, adjusted the review text and kept confirmation controls within reach. Reduced the desktop detail spacing to show the full #126 activity history at 1440 × 900.
+- Keyboard checks initially caught delayed error focus and focus loss on dialog dismissal. Synchronous invalid-field focus and closing the native dialog before removal fixed both. The final checks found no page-level horizontal overflow or unlabeled inputs in the sampled views. The lowest sampled text contrast against solid backgrounds was 5.46 to 1 or higher.
+
+These results cover Chromium with synthetic inputs. Physical touch devices, classroom projection, native picker internals, screen readers, system clipboard permissions and human usability remain unverified. The review does not certify WCAG 2.2 AA compliance. Live contract interaction and the HSLU bonus demo remain pending.
+
 ## Planned follow-up
 
 | Requirement | Planned contract and browser checks |
@@ -95,7 +129,7 @@ The disposable tooling probe verified the compiler and migration setup. The name
 
 ### Financial Precision
 
-On 2026-12-15, Playwright CLI 0.1.26 drove the cached Chromium headless shell 156.0.8078.4 against the [isolated prototype](../design/README.md). The [current captures](ui-design.md#ui-mockups--screenshots--drawings) cover Overview, Agreements, agreement details, creation and verification at 1440 × 900, 1280 × 800 and 390 × 844 CSS pixels.
+On 2026-12-15, Playwright CLI 0.1.26 drove the cached Chromium headless shell 156.0.8078.4 against the [isolated prototype](../design/README.md). The [prototype captures](ui-design.md#approved-prototype) cover Overview, Agreements, agreement details, creation and verification at 1440 × 900, 1280 × 800 and 390 × 844 CSS pixels.
 
 | Review | Finding and change |
 | --- | --- |

@@ -42,11 +42,15 @@ The arbiter's two-choice enum fixes both legal recipients and awards the full lo
 
 | Technology | Selection and trade-off |
 | --- | --- |
-| React 19.2.4 | Reusable components and state updates fit the planned role-based views, pending transactions and account changes. Plain DOM code would suffice for a static page. Framework code adds a dependency and rendering layer. |
+| React 19.2.4 | Reusable components and state updates fit the role-based views, pending transactions and account changes. Plain DOM code would suffice for a static page. Framework code adds a dependency and rendering layer. |
 | TypeScript 5.9.3 | Static types help with differing agreement states, event payloads and wallet responses. Plain JavaScript is sufficient for the Truffle tests. TypeScript does not validate external RPC data at runtime. |
-| Vite 7.3.8 | Its development server and production build support the small JSX/TypeScript scaffold without a custom build pipeline. The pinned Node 22 version meets Vite's requirements. A hand-built pipeline would give more control with additional maintenance. |
+| Vite 7.3.8 | Its development server and production build support the React and TypeScript application without a custom build pipeline. The pinned Node 22 version meets Vite's requirements. A hand-built pipeline would give more control with additional maintenance. |
 | Web3.js 4.16.0 | The planned browser adapter gets ABI encoding and typed contract calls without constructing raw JSON-RPC by hand. It is pinned separately from the Web3.js bundled with Truffle. The local RPC probe verified the installed frontend package and exact wei conversion. The browser has no contract integration yet. |
 | MetaMask | An injected provider allows users to approve wallet access and sign locally. Application-managed keys would shift custody and credential security to Accord. Wallet availability, selected account and chain still need explicit UI handling, and live integration is pending. |
+
+**Development simulation.** The pages read one account snapshot and request typed operations. A separate module applies the verified transitions to fictional records and publishes a replacement snapshot on success. This lets the same form, review, ledger and timeline handle account changes and competing settlement paths. Keeping the data in memory makes each demonstration repeatable after reload. The trade-off is that links to newly created agreements only work in that tab until reload. A build without a live connection requires an explicit choice to enter simulation.
+
+**Navigation and components.** Query parameters support direct links, filters and browser history. The small number of routes and local assets allow native links, dialogs, disclosure controls and CSS without a router or component library. The [screens](ui-design.md#application-screens) pair each amount with its scope. Only observed agreement states appear in the lifecycle because a future dispute or cancellation can change the path.
 
 [Versioned frontend sources](references.md#frontend-documentation) · [UI design](ui-design.md) · [Verified environment](project-status.md#verified-environment)
 

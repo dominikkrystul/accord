@@ -20,6 +20,19 @@ With npm 10.9.8 and the unchanged [lockfile](../../package-lock.json), read-only
 
 A disposable offline installation used Vite 7.3.8's build API in the frontend directory with configuration discovery off, no minification, no writes and strict entry signatures. Inspecting Rollup module entries with positive rendered length gave 25 modules for `index.html`, without Web3, abitype or Zod. A separate all-export probe with `node_modules/web3/lib/esm/index.js` as input retained 367 modules including Zod v3 types, the validator, abitype, ABI, contract, accounts, ENS, personal and HTTP/WebSocket modules. The probe neither instantiated Web3 nor sent RPC requests. It tests inclusion under broad imports. It does not predict the eventual adapter's exact bundle or demonstrate exploitation. The separate mockup build also excludes Web3 and Zod.
 
+## Application bundle
+
+On 2026-12-15, `npm run build` produced the React application with the pinned Vite 7.3.8. A second build from the repository root used Vite's JavaScript API with `root: "frontend"` and `build.write: false`. Both JavaScript chunks matched their on-disk counterparts byte for byte. The inspection counted Rollup module entries with positive rendered length and checked the emitted code for Web3, abitype and Zod identifiers.
+
+| JavaScript chunk | Bytes | Rendered modules | Third-party packages |
+| --- | ---: | ---: | --- |
+| Application entry | 238,538 | 39 | React, React DOM and Scheduler |
+| Dynamically imported simulation | 8,361 | 3 | None |
+
+Neither chunk included Web3.js, web3-validator, abitype, Zod, Truffle or Ganache. Playwright observed no off-origin requests in the [application checks](../testing-plan.md#frontend-application). The simulator ships as a separate chunk and the built entry requires explicit opt-in before using it. Real provider data, file bytes and signing requests were outside the test.
+
+The manifests and lockfile are unchanged. The 132 workspace and 19 frontend findings above are earlier overlapping audit results. Bundle inspection does not resolve installed-package advisories. Reassess the exact adapter, decoder paths and provider inputs before enabling live operation.
+
 ## Expected use and remaining work
 
 | Surface | Expected use and proposed controls before integration |

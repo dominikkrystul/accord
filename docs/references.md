@@ -45,7 +45,7 @@ The template was supplied and read. The other entries were identified in the pro
 | --- | --- | --- | --- |
 | React 19.2.4 | [Release source README](https://github.com/facebook/react/blob/v19.2.4/README.md) | 2026-12-15 | Component and declarative rendering model for planned role views and local wallet state. |
 | TypeScript 5.9.3 | [Release source README](https://github.com/microsoft/TypeScript/blob/v5.9.3/README.md) | 2026-12-15 | Static types for agreement and wallet state, with runtime validation still required at the ABI boundary. |
-| Vite 7.3.8 | [Release guide](https://github.com/vitejs/vite/blob/v7.3.8/docs/guide/index.md) | 2026-12-15 | Development server, build behavior and compatible Node.js minimum for the existing scaffold. |
+| Vite 7.3.8 | [Release guide](https://github.com/vitejs/vite/blob/v7.3.8/docs/guide/index.md) | 2026-12-15 | Development server, build behavior and compatible Node.js minimum for the frontend workspace. |
 | Web3.js 4.16.0 | [Release package README](https://github.com/ChainSafe/web3.js/blob/v4.16.0/packages/web3/README.md) | 2026-12-15 | Contract and JSON-RPC abstractions for the planned typed browser adapter. |
 | MetaMask Ethereum provider API | [Wallet provider reference](https://docs.metamask.io/wallet/reference/provider-api/) | 2026-12-15 | EIP-1193 provider and account or chain events for planned wallet integration. |
 | Web Crypto `SubtleCrypto.digest` | [MDN API reference](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest) | 2026-12-15 | Verified SHA-256 and secure-context support for the planned local digest comparison. |
@@ -62,6 +62,21 @@ The [skill register](skills.md) lists the project workflows, source revisions an
 | npm audit, full [workspace lockfile](../package-lock.json), npm 10.9.8 | 2026-12-15 | Reviewed dependency severity totals, direct package paths and the registry summary of [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5). Advisory counts can change. |
 
 ## Interface references
+
+### React application
+
+The approved [Financial Precision prototype](ui-design.md#approved-prototype) and its desktop and phone captures were the primary references. The following sources were inspected visually in Chromium on 2026-12-15. The implementation uses Accord's own mark and local assets. Product images served only as references.
+
+| Source | Observation and application |
+| --- | --- |
+| Mercury, [Business Checking & Savings Accounts](https://mercury.com/business-banking), [interactive demo](https://demo.mercury.com) (opened [Dashboard](https://demo.mercury.com/dashboard)) and [Solar Textiles dashboard image](https://www.datocms-assets.com/115132/1756221680-2025-08-13_fem_ecommerce-dashboard_2x1.webp) | The large balance, smaller units and aligned account values distinguish custody from detail. Accord names the scope of both balances and links to the underlying agreements. No historical chart is implied. |
+| Mercury, Evan Doyle, [Getting the most out of our updated Transactions page](https://mercury.com/blog/updated-transactions-page) | The article illustrates a filtered transaction view. In Accord a balance link applies the corresponding register filter. |
+| Linear, [How we redesigned the Linear UI](https://linear.app/now/how-we-redesigned-the-linear-ui), [A calmer interface for a product in motion](https://linear.app/now/behind-the-latest-design-refresh) and [interface image](https://webassets.linear.app/images/ornj730p/production/73b5bcd3d1d73d0b15322d5cbb57c0aae7ff7b5f-2352x1380.png) | Compact rows and low-emphasis navigation preserve space for the subject and status. Accord pairs a small indicator with a written state and keeps technical values behind disclosures. |
+| Stripe, [Payments](https://stripe.com/payments) (redirected to the [Swiss German page](https://stripe.com/de-ch/payments)) and [Dashboard search](https://docs.stripe.com/dashboard/search) | The payment example keeps the amount near the decision. The search guide groups results by relevant fields. Accord limits search to agreements and identifies the public ID lookup separately. |
+| Mudfish Forums, [How to check refund status on stripe](https://forums.mudfish.net/t/how-to-check-refund-status-on-stripe/67035), seller screenshot in reply 7 | The supplied [direct PNG](https://forums.mudfish.net/uploads/default/original/2X/5/5c8b0e2861f5fe12101d6d49f03dd01cf518b5a1c.png) returned HTTP 404. The embedded screenshot in the thread was visible. Its payment timeline distinguishes initiation, success and refund. Accord distinguishes agreement settlement from later recipient withdrawals. |
+| Vercel, [Geist Design System](https://vercel.com/geist/introduction) | The component examples use consistent control proportions, quiet borders and clear grouping. Accord applies these principles with Public Sans and native controls. |
+
+### Earlier design research
 
 Two supplied images were inspected on 2026-12-15 for the refinement. Their original publication URLs and product versions are unknown. The files served as visual references only.
 
@@ -89,9 +104,9 @@ Package archives and their license files were inspected on 2026-12-15. Font file
 
 | Source | Use and license |
 | --- | --- |
-| [Public Sans 5.3.1](https://registry.npmjs.org/@fontsource-variable/public-sans/-/public-sans-5.3.1.tgz) | Current interface, original Ledger and Folio body. [SIL OFL 1.1](../design/assets/public-sans-LICENSE.txt) |
+| [Public Sans 5.3.1](https://registry.npmjs.org/@fontsource-variable/public-sans/-/public-sans-5.3.1.tgz) | Current interface, original Ledger and Folio body. [Application OFL 1.1](../frontend/public/public-sans-LICENSE.txt) · [Prototype license](../design/assets/public-sans-LICENSE.txt) |
 | [DM Sans 5.3.1](https://registry.npmjs.org/@fontsource-variable/dm-sans/-/dm-sans-5.3.1.tgz) | Historical Workroom. [SIL OFL 1.1](../design/assets/dm-sans-LICENSE.txt) |
 | [Source Serif 4 5.3.2](https://registry.npmjs.org/@fontsource-variable/source-serif-4/-/source-serif-4-5.3.2.tgz) | Historical Folio statement headings, date figures and key amounts. [SIL OFL 1.1](../design/assets/source-serif-4-LICENSE.txt) |
-| [Tabler Icons 3.34.1](https://registry.npmjs.org/@tabler/icons/-/icons-3.34.1.tgz) | [Outline sprite](../design/assets/icons.svg), Paweł Kuna. [MIT notice](../design/assets/tabler-LICENSE.txt) |
+| [Tabler Icons 3.34.1](https://registry.npmjs.org/@tabler/icons/-/icons-3.34.1.tgz) | [Application sprite](../frontend/public/icons.svg) and [prototype sprite](../design/assets/icons.svg), Paweł Kuna. [Application MIT notice](../frontend/public/tabler-LICENSE.txt) · [Prototype notice](../design/assets/tabler-LICENSE.txt) |
 
 The [browser dependency assessment](evidence/browser-dependencies.md) used the npm advisory metadata returned on 2026-12-15, the lockfile, the installed validator source and local Vite module output. The browser audit covered the frontend workspace with development dependencies omitted.

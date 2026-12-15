@@ -11,7 +11,7 @@
 | Unexpected ETH and outstanding liabilities | Funding, all six settlements and withdrawals are reconciled per agreement and across the contract. Forced ETH increases only the raw ETH balance. Unallocated surplus has no administrative or ordinary withdrawal path. |
 | Confidentiality and on-chain privacy | Keep files off-chain and avoid sensitive titles. Addresses, amounts, hashes and events are observable. A digest does not make predictable content secret. |
 | Legal enforceability and payment regulations | Document open legal questions before considering real payments or jurisdictions. |
-| Wallet usability and key loss | Provide clear account, network and transaction feedback. MVP has no key recovery. |
+| Wallet usability and key loss | The simulation blocks account views on connection failures and separates rejected, reverted and failed requests. Live provider errors and receipt recovery still require verification. There is no key recovery. |
 | Legacy tooling | Pin Truffle and Ganache, and restrict tooling to loopback and test ETH. |
 | Agreement discovery scalability | Evaluate event-based discovery and bounded reads as the number of agreements grows. |
 | File availability | Participants arrange their own exchange and backups. |
@@ -22,4 +22,4 @@
 
 An arbitrarily distant deadline can strand a funded balance for practical purposes if the provider disappears. A late deposit can leave almost no time to submit. Both parties should check the actual deadline and wait for confirmed funding before work. The contract places no maximum on title length beyond transaction limits. Oversized or malformed titles can disrupt a naive list view. Use bounded reads, isolate bad records and keep sensitive data out of public fields. [Integration notes](architecture.md#frontend-integration-contract)
 
-The [dependency assessment](evidence/contract-security-assessment.md#compiler-and-dependency-review) identifies risks in the pinned development and browser packages. Keep local RPC isolated and use disposable accounts. The [browser review](evidence/browser-dependencies.md) found affected code in a broad Web3.js bundle probe. Check the actual adapter and its input limits before handling external data.
+The [dependency assessment](evidence/contract-security-assessment.md#compiler-and-dependency-review) identifies risks in the pinned development and browser packages. Keep local RPC isolated and use disposable accounts. The [browser review](evidence/browser-dependencies.md) found affected code in a broad Web3.js bundle probe. The [current application build](evidence/browser-dependencies.md#application-bundle) omits that dependency path. Check the live adapter and its input limits before handling external data.
