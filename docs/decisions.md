@@ -49,3 +49,9 @@ The arbiter's two-choice enum fixes both legal recipients and awards the full lo
 | MetaMask | An injected provider allows users to approve wallet access and sign locally. Application-managed keys would shift custody and credential security to Accord. Wallet availability, selected account and chain still need explicit UI handling, and live integration is pending. |
 
 [Versioned frontend sources](references.md#frontend-documentation) · [UI design](ui-design.md) · [Verified environment](project-status.md#verified-environment)
+
+## One escrow contract
+
+The [migration](../migrations/1_deploy_accord.js) creates one address. All agreements use the same ABI, event source and aggregate liability counter. Storage keys separate agreements logically. The shared balance, code and withdrawal guard mean a defect in shared accounting could affect every agreement. The [interleaved tests](testing-plan.md#stateful-and-callback-checks) exercise that boundary.
+
+A factory could give each agreement its own balance and storage. Clients would need to discover and validate child addresses, and reporting aggregate liabilities would require off-chain aggregation or additional tracking. Deploying full code per agreement repeats creation costs. Clones could reduce code duplication while introducing initialization and shared implementation risks. Separating the lifecycle and vault into modules would require explicit authorization between them, coordinated deployment and additional calls during financial transitions. For one payment per agreement the current design keeps those changes atomic within one contract. Only this design was deployed and [measured](evidence/contract-security-assessment.md#receipt-gas). The comparisons are qualitative.

@@ -7,7 +7,7 @@ const { URL } = require("node:url");
 
 const ROOT = path.join(__dirname, "..");
 const BUILD = path.join(ROOT, "build/contracts/Accord.json");
-const EVIDENCE = "docs/evidence/complete-lifecycle-deployment.json";
+const EVIDENCE = "build/contract-verification.json";
 const ZERO_HASH = `0x${"0".repeat(64)}`;
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 
@@ -124,7 +124,7 @@ async function verifyRoute(contract, abi, route, wallets) {
     assert.equal(BigInt(escrow.deposited), BigInt(liabilities) + BigInt(clientFunds.withdrawn) + BigInt(providerFunds.withdrawn));
     assert.equal(balance, liabilities);
     const record = {
-      method: name, event: eventName, transactionHash: receipt.transactionHash,
+      method: name, event: eventName, gasUsed: Number(receipt.gasUsed), transactionHash: receipt.transactionHash,
       blockNumber: receipt.blockNumber, blockTimestamp: timestamp, ...observed,
       liabilitiesWei: liabilities, contractBalanceWei: balance,
     };
@@ -219,6 +219,7 @@ async function verify() {
   assert.equal(evmTarget, "shanghai");
 
   const contract = new web3.eth.Contract(artifact.abi, address);
+  assert.equal(await contract.methods.agreementCount().call(), "0", "deploy a fresh instance");
   assert.equal(await contract.methods.totalOutstandingLiabilities().call(), "0");
   assert.equal(await web3.eth.getBalance(address), "0");
   const verified = [];
@@ -229,19 +230,23 @@ async function verify() {
     verified.push(await verifyRoute(contract, artifact.abi, route, { client, provider, arbiter, caller: wallets[3] }));
   }
 
+  assert.equal(await contract.methods.agreementCount().call(), "6");
+  assert.equal(verified.flatMap(route => route.steps).filter(step => step.method === "withdraw").length, 7);
   const runtimeBytes = Buffer.from(runtime.slice(2), "hex");
+  assert.ok(runtimeBytes.length <= 24576, "EIP-170 runtime limit");
   const evidence = {
     scope: "Six Accord settlement routes on local Ganache with fictitious data and test ETH",
     rpcUrl: rpcUrl.origin, clientVersion, chainId, networkId, address, transactionHash,
     compiler: artifact.compiler.version, evmTarget,
-    receipt: { status: "success", blockNumber: receipt.blockNumber, blockHash: receipt.blockHash, gasUsed: receipt.gasUsed },
+    receipt: { status: "success", blockNumber: receipt.blockNumber, blockHash: receipt.blockHash, gasUsed: Number(receipt.gasUsed) },
     bytecode: {
       creationInputMatchesCompiledBytecode: true, runtimeMatchesCompiledDeployedBytecode: true,
       runtimeBytes: runtimeBytes.length, runtimeSha256: sha256(runtimeBytes),
     },
     routes: verified,
   };
-  writeFileSync(path.join(ROOT, EVIDENCE), JSON.stringify(evidence, null, 2) + "\n");
+  const output = path.join(ROOT, EVIDENCE);
+  writeFileSync(output, JSON.stringify(evidence, null, 2) + "\n");
   console.log(`Verified ${verified.length} routes and wrote ${EVIDENCE}`);
 }
 

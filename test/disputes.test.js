@@ -421,6 +421,28 @@ contract("Accord disputes and timeouts", ([client, provider, arbiter, outsider])
       return a;
     }
 
+    it("exposes consistent callback accounting and rolls back a nested timeout on rejection", async () => {
+      const receiver = await deployFixture("TimeoutReceiver", outsider, [accord.address]);
+      const award = await contractProvider(receiver);
+      await resolve(award, AWARD_PROVIDER);
+      const refund = await setup(FUNDED, { amount: 73n });
+      await deployFixture("ForceSettlementSurplus", outsider, [accord.address], 11n);
+      await mineAt(refund.deliveryDeadline);
+      const take = reject => receiver.methods.takeAndRefund(award.id, refund.id, reject);
+      await expectRevert(transaction(take(true), outsider, { to: award.provider }), "WithdrawalFailed()", { mined: true });
+      await assertLedger([award, refund], 11n);
+      assert.equal(await web3.eth.getBalance(award.provider), "0");
+      const receipt = await write(take(false), outsider, { to: award.provider });
+      assert.equal(await receiver.methods.observedLiabilities().call(), "73");
+      assert.equal(await receiver.methods.observedBalance().call(), "84");
+      assert.equal(await web3.eth.getBalance(award.provider), "101");
+      Object.assign(award, { providerPaid: 101n, providerClaim: 0n });
+      timeout(refund, receipt, 0, REFUNDED, 73n, 0n);
+      await assertLedger([award, refund], 11n);
+      await withdraw(refund, "client");
+      await assertLedger([award, refund], 11n);
+    });
+
     it("preserves a rejecting provider's split claim while the client withdraws and surplus stays unallocated", async () => {
       const receiver = await deployFixture("WithdrawalReceiver", outsider, [accord.address, true]);
       const a = await contractProvider(receiver);
@@ -455,6 +477,124 @@ contract("Accord disputes and timeouts", ([client, provider, arbiter, outsider])
       await assertLedger([split, award]);
     });
   });
+
+  it("checks every wrong source state with eligible actors and valid arguments", async () => {
+    const records = [];
+    for (const status of [CREATED, ACCEPTED, FUNDED, SUBMITTED, DISPUTED, COMPLETED, REFUNDED, CANCELLED, SPLIT]) {
+      const a = await create();
+      records.push(a);
+      if (status === CANCELLED) {
+        await write(methods.cancelAgreement(a.id), client);
+        a.status = CANCELLED;
+      } else if (status !== CREATED) {
+        await accept(a);
+        if (status !== ACCEPTED) await fund(a);
+        if ([SUBMITTED, DISPUTED, COMPLETED, REFUNDED, SPLIT].includes(status)) await submit(a);
+        if (status === COMPLETED) settled(a, await write(methods.approveDeliverable(a.id), client), COMPLETED, 0n, a.amount);
+        if ([DISPUTED, REFUNDED, SPLIT].includes(status)) await dispute(a);
+        if (status === REFUNDED) await resolve(a, AWARD_CLIENT);
+        if (status === SPLIT) timeout(a, await write(methods.settleExpiredDispute(a.id), outsider,
+          { at: a.disputeDeadline }), 2, SPLIT, 50n, 51n);
+      }
+      assert.equal(a.status, status);
+      const { id } = a;
+      for (const [allowed, method, actor, value = 0n] of [
+        [[CREATED], methods.acceptAgreement(id, TERMS), provider],
+        [[CREATED, ACCEPTED], methods.cancelAgreement(id), client],
+        [[ACCEPTED], methods.fundAgreement(id), client, a.amount],
+        [[FUNDED], methods.submitDeliverable(id, DELIVERABLE), provider],
+        [[SUBMITTED], methods.approveDeliverable(id), client],
+        [[SUBMITTED], methods.raiseDispute(id), client],
+        [[DISPUTED], methods.resolveDispute(id, AWARD_PROVIDER), arbiter],
+        [[FUNDED], methods.claimDeliveryRefund(id), outsider],
+        [[SUBMITTED], methods.claimReviewTimeout(id), outsider],
+        [[DISPUTED], methods.settleExpiredDispute(id), outsider],
+      ]) {
+        if (!allowed.includes(status)) {
+          await expectRevert(transaction(method, actor, { value: hex(value) }), "InvalidStatus()");
+        }
+      }
+      const zero = await accord.getRecipientBalance(id, "0x" + "0".repeat(40));
+      assert.deepEqual([String(zero.claimable), String(zero.withdrawn)], ["0", "0"]);
+      await assertLedger(records);
+    }
+  });
+
+  for (const seed of [1729, 65537]) {
+    it(`reconciles shuffled awards, timeouts and rejected actions with seed ${seed}`, async () => {
+      let state = seed;
+      function pick(limit) {
+        state = (state * 16807) % 2147483647;
+        return state % limit;
+      }
+      const records = [];
+      const pending = [];
+      const payouts = [];
+      let checkpoints = 0;
+      let surplus = 0n;
+      async function check() {
+        await assertLedger(records, surplus);
+        checkpoints++;
+      }
+      await check();
+      const wallets = [client, provider, arbiter];
+      for (const route of ["approval", "refund", "review", "client", "provider", "split"]) {
+        const i = pick(3);
+        const amount = (1n << 60n) + BigInt(pick(1000000));
+        const a = await create({ client: wallets[i], provider: wallets[(i + 1) % 3],
+          arbiter: wallets[(i + 2) % 3], amount });
+        records.push(a);
+        await check();
+        const actions = [
+          () => accept(a),
+          () => expectRevert(transaction(methods.fundAgreement(a.id), a.client,
+            { value: hex(amount + 1n) }), "InvalidFundingAmount()", { mined: true }),
+          () => fund(a),
+        ];
+        if (route !== "refund") actions.push(() => submit(a));
+        if (["client", "provider", "split"].includes(route)) actions.push(() => dispute(a));
+        if (route === "approval") actions.push(async () => {
+          settled(a, await write(methods.approveDeliverable(a.id), a.client), COMPLETED, 0n, amount);
+        });
+        if (route === "client" || route === "provider") {
+          actions.push(() => resolve(a, route === "client" ? AWARD_CLIENT : AWARD_PROVIDER));
+        }
+        pending.push(actions);
+        if (["refund", "client", "split"].includes(route)) payouts.push([a, "client"]);
+        if (!["refund", "client"].includes(route)) payouts.push([a, "provider"]);
+      }
+      while (pending.length) {
+        const i = pick(pending.length);
+        await pending[i].shift()();
+        if (!pending[i].length) pending.splice(i, 1);
+        await check();
+      }
+      surplus = BigInt(pick(100) + 1);
+      await deployFixture("ForceSettlementSurplus", outsider, [accord.address], surplus);
+      await check();
+      const [, refund, review, , , split] = records;
+      await mineAt(split.disputeDeadline + 1);
+      const expired = [[refund, timeouts[0]], [review, timeouts[1]], [split, timeouts[2]]];
+      while (expired.length) {
+        const [[a, route]] = expired.splice(pick(expired.length), 1);
+        timeout(a, await write(methods[route.name](a.id), outsider), route.reason,
+          route.terminal, ...route.allocation(a.amount));
+        await check();
+        await expectRevert(transaction(methods.cancelAgreement(a.id), a.client), "InvalidStatus()", { mined: true });
+        await check();
+      }
+      while (payouts.length) {
+        const [[a, role]] = payouts.splice(pick(payouts.length), 1);
+        await withdraw(a, role);
+        await check();
+        await expectRevert(transaction(methods.withdraw(a.id), a[role]), "NothingToWithdraw()", { mined: true });
+        await check();
+      }
+      assert.equal(transactions, 55);
+      assert.equal(checkpoints, 57);
+      assert.equal(BigInt(await web3.eth.getBalance(accord.address)), surplus);
+    });
+  }
 
   describe("generated lifecycle invariants", () => {
     const wallets = [client, provider, arbiter];

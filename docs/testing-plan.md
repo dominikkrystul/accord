@@ -46,7 +46,7 @@ The deployment verification exercised a separate six-transaction workflow. After
 
 ## Disputes, refunds and timeouts
 
-The complete suite passed **91 Truffle tests**, including 22 new dispute, timeout and lifecycle tests. The new tests pause Ganache's miner, queue the transaction, mine an explicit timestamp and verify the resulting receipt block. Rejected transactions check receipt status and replay at that block for the exact revert data. Out-of-range enum values use Solidity's empty decoder revert. [Dispute tests](../test/disputes.test.js)
+The baseline passed **91 Truffle tests**, including 22 new dispute, timeout and lifecycle tests. The new tests pause Ganache's miner, queue the transaction, mine an explicit timestamp and verify the resulting receipt block. Rejected transactions check receipt status and replay at that block for the exact revert data. Out-of-range enum values use Solidity's empty decoder revert. [Dispute tests](../test/disputes.test.js)
 
 | Requirement | Operation and coverage |
 | --- | --- |
@@ -60,6 +60,21 @@ The generated cases verified **24 settlements, 27 withdrawals, 163 mined transac
 
 On a separate fresh Ganache chain, the deployment verifier mined **39 successful transactions** across the six routes. It checked the receipt and runtime bytecode, all six allocations and reason events, the balance and ledger at every step, the gas-adjusted value received by each winner, and zero liabilities and contract balance after the last withdrawal in each agreement. [Verification script](../scripts/verify-lifecycle.js) · [Complete lifecycle evidence](evidence/complete-lifecycle-deployment.json) · [Security review](evidence/dispute-resolution-security-review.md)
 
+## Stateful and callback checks
+
+On 2026-12-15 the clean installation passed **95 Truffle tests** (24 agreement, 23 escrow, 22 settlement and 26 dispute and security cases). [Additional tests](../test/disputes.test.js) · [Receiver fixture](../test/fixtures/withdrawal-receivers.sol.fixture) · [Security assessment](evidence/contract-security-assessment.md)
+
+- R1–R5. The nine-state matrix tests ten actions with correct actors and valid arguments. Of 90 combinations, 11 admit the source state, counting both cancellation states and treating the two award choices as one function. The other 79 calls return InvalidStatus. Each state has a ledger checkpoint and a zero-address recipient read. These probes use eth_call.
+- R1–R5. Two seeded cases use Park-Miller generation (multiplier 16807, modulus 2147483647) to select roles, amounts above 2^60 wei, action order, surplus and payout order. Seeds 1729 and 65537 produce six concurrent agreements each, one per route. Each run checks the initial ledger, 39 successful Accord writes, six rejected overpayments, three rejected cancellations, seven rejected repeat withdrawals and one forced transfer. Across both runs that is **112 mined transactions** after Accord deployment, including 32 reverts and two surplus fixture deployments, with **114 accounting checkpoints**. Empty time-advance blocks and reads are excluded.
+- The expected records use the assigned route, receipt timestamps and known deposits. The tests compare all fields, recipient rights, conservation, aggregate obligations and exact surplus after each step. The provider split oracle uses the rounded-up half, independently of the contract's subtraction. The schedules preserve prerequisites and group expiry calls after active actions. This bounded sampling leaves other orderings unexplored. No additional fuzzing framework was installed.
+- R2, R4, R5. The fourth case checks a callback into a different timeout, rollback, retry and independent payment. An initial combined receiver exceeded the fixture deployment gas budget and caused six failures. Separate receiver contracts restored the original budget and all assertions passed.
+
+### Clean installation and evidence
+
+A fresh archive of the reviewed commit with the current verifier, tests and fixture used the locked dependencies. Offline installation missed web3-utils. Normal `npm ci --no-fund --no-audit` installed 1,707 packages. The disposable copy changed only the local port in the Ganache command and Truffle configuration from 8545 to 39627 to isolate the existing node. The clean Ganache CLI used the same Shanghai and network flags as the [README](../README.md). Compilation, migration, lifecycle verification, tests, frontend lint, type checking and build passed. The host emitted legacy package, JavaScript µWS fallback and listener count warnings. These checks establish a clean package installation on the same Mac.
+
+The [new trace](evidence/contract-verification.json) verifies the deployment at block 1, all six routes and seven gas-adjusted payouts. Run the [reproduction commands](../README.md#reproduce-the-lifecycle-verification) before other activity on a fresh node. The [deployment screenshot](evidence/ganache-deployment.png) shows live Ganache RPC responses queried from Terminal and the runtime comparison against the compiled artifact.
+
 ## Planned follow-up
 
 | Requirement | Planned contract and browser checks |
@@ -72,6 +87,6 @@ On a separate fresh Ganache chain, the deployment verifier mined **39 successful
 
 Future security work can expand randomized state sequences, simultaneous transaction ordering and recipient behavior while retaining the same wei-conservation oracle and exact deadline checks.
 
-For the end-to-end attempt, cover missing MetaMask, connect and rejection, a wrong chain, a missing deployment, account and network changes, transaction success and failure, and balance and role-based UI refresh. Collect a screenshot of an actual Accord deployment and redact any exposed credentials before saving evidence.
+For the end-to-end attempt, cover missing MetaMask, connect and rejection, a wrong chain, a missing deployment, account and network changes, transaction success and failure, and balance and role-based UI refresh.
 
-The disposable tooling probe verified the compiler and migration setup. The named deployment records verify actual Accord deployments. The assignment screenshot remains pending.
+The disposable tooling probe verified the compiler and migration setup. The named deployment records verify actual Accord deployments.

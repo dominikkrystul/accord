@@ -17,3 +17,9 @@
 | File availability | Participants arrange their own exchange and backups. |
 | Contract immutability | Review and test before release. Treat upgrades and migrations as later design decisions. |
 | Ganache versus a production network | Local tests do not establish real network behavior under fees, confirmation delays, reorgs or adversarial ordering. |
+
+### Timing and client inputs
+
+An arbitrarily distant deadline can strand a funded balance for practical purposes if the provider disappears. A late deposit can leave almost no time to submit. Both parties should check the actual deadline and wait for confirmed funding before work. The contract places no maximum on title length beyond transaction limits. Oversized or malformed titles can disrupt a naive list view. Use bounded reads, isolate bad records and keep sensitive data out of public fields. [Integration notes](architecture.md#frontend-integration-contract)
+
+The [dependency assessment](evidence/contract-security-assessment.md#compiler-and-dependency-review) identifies risks in the pinned development and browser packages. Keep local RPC isolated and use disposable accounts. Review the actual browser dependency paths before handling external data.

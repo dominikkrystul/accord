@@ -11,3 +11,5 @@ These proposals are outside the MVP. The implemented dispute, refund and timeout
 - Multi-signature approvals.
 - Layer 2 deployment.
 - Commercial payment processing.
+- Evaluate delivery deadline bounds, explicit arbiter consent and alternative incentives against the current fallback before proposing policy changes.
+- Evaluate a maintained local toolchain and browser dependencies with fresh compatibility and security tests.

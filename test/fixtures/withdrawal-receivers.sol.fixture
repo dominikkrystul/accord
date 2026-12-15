@@ -7,21 +7,16 @@ interface AccordPayments {
     function withdraw(uint256 id) external;
 }
 
-contract WithdrawalReceiver {
+abstract contract ProviderFixture {
     error FixtureOnly();
     error RejectPayment();
-    error CallbackWasNotGuarded();
 
-    AccordPayments private immutable accord;
+    AccordPayments internal immutable accord;
     address private immutable controller;
-    bool private immutable rejectsPayment;
-    uint256 private callbackAgreement;
-    bytes4 public callbackError;
 
-    constructor(AccordPayments target, bool reject) {
+    constructor(AccordPayments target) {
         accord = target;
         controller = msg.sender;
-        rejectsPayment = reject;
     }
 
     modifier controlled() {
@@ -35,6 +30,18 @@ contract WithdrawalReceiver {
 
     function submit(uint256 id, bytes32 deliverableHash) external controlled {
         accord.submitDeliverable(id, deliverableHash);
+    }
+}
+
+contract WithdrawalReceiver is ProviderFixture {
+    error CallbackWasNotGuarded();
+
+    bool private immutable rejectsPayment;
+    uint256 private callbackAgreement;
+    bytes4 public callbackError;
+
+    constructor(AccordPayments target, bool reject) ProviderFixture(target) {
+        rejectsPayment = reject;
     }
 
     function take(uint256 id, uint256 callbackId) external controlled {
@@ -64,5 +71,39 @@ contract WithdrawalReceiver {
 contract ForceSettlementSurplus {
     constructor(address payable target) payable {
         selfdestruct(target);
+    }
+}
+
+interface CallbackLedger {
+    function getRecipientBalance(uint256 id, address recipient) external view returns (uint256, uint256);
+    function totalOutstandingLiabilities() external view returns (uint256);
+    function claimDeliveryRefund(uint256 id) external;
+}
+
+contract TimeoutReceiver is ProviderFixture {
+    constructor(AccordPayments target) ProviderFixture(target) {}
+
+    uint256 private paymentId;
+    uint256 private refundId;
+    bool private rejectAfterRefund;
+    uint256 public observedLiabilities;
+    uint256 public observedBalance;
+
+    function takeAndRefund(uint256 payment, uint256 refund, bool reject) external controlled {
+        paymentId = payment;
+        refundId = refund;
+        rejectAfterRefund = reject;
+        accord.withdraw(payment);
+    }
+
+    receive() external payable {
+        if (msg.sender != address(accord)) revert FixtureOnly();
+        CallbackLedger ledger = CallbackLedger(address(accord));
+        (uint256 claim, uint256 paid) = ledger.getRecipientBalance(paymentId, address(this));
+        require(claim == 0 && paid == msg.value);
+        observedLiabilities = ledger.totalOutstandingLiabilities();
+        observedBalance = address(accord).balance;
+        ledger.claimDeliveryRefund(refundId);
+        if (rejectAfterRefund) revert RejectPayment();
     }
 }

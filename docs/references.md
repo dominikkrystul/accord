@@ -51,3 +51,12 @@ The template was supplied and read. The other entries were identified in the pro
 | Web Crypto `SubtleCrypto.digest` | [MDN API reference](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest) | 2026-12-15 | Verified SHA-256 and secure-context support for the planned local digest comparison. |
 
 The two local Accord skills and the four applied external workflows are listed with their sources in the [skill register](skills.md).
+
+## Security and runtime sources
+
+| Source | Access date | Use |
+| --- | --- | --- |
+| [EIP-170, Contract code size limit](https://eips.ethereum.org/EIPS/eip-170) | 2026-12-15 | Compared deployed runtime with the 0x6000 byte maximum. |
+| [Solidity compiler bug register, development branch](https://raw.githubusercontent.com/ethereum/solidity/develop/docs/bugs.json) | 2026-12-15 | Checked entries through SOL-2026-10 whose version ranges include 0.8.30 against the compilation settings and source patterns. |
+| [OpenZeppelin Contracts repository advisories](https://api.github.com/repos/OpenZeppelin/openzeppelin-contracts/security-advisories) | 2026-12-15 | Compared affected components and releases, including GHSA-9rcw-c2f9-2j55, to the two installed imports. |
+| npm audit, full [workspace lockfile](../package-lock.json), npm 10.9.8 | 2026-12-15 | Reviewed dependency severity totals, direct package paths and the registry summary of [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5). Advisory counts can change. |

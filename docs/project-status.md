@@ -7,21 +7,23 @@
 | R3 Deliverable verification | Digest registration and the 48-hour review deadline are verified on-chain. Browser file hashing and comparison remain planned. |
 | R4 Conditional payment release | Client approval, permissionless review timeout and provider withdrawal are verified on Ganache. [Complete lifecycle deployment](evidence/complete-lifecycle-deployment.json) |
 | R5 Disputes and refunds | Dispute opening, both arbiter decisions, delivery refunds, dispute timeout splits and withdrawals are verified on Ganache. [Complete lifecycle deployment](evidence/complete-lifecycle-deployment.json) |
-| Frontend and course delivery | The React scaffold builds. Wallet integration, mockups, a deployment screenshot and the presentation remain pending. [Assignment requirements](assignment-requirements.md) |
+| Frontend and course delivery | The React scaffold builds. Wallet integration, mockups and the presentation remain pending. [Assignment requirements](assignment-requirements.md) |
 
 ## Current verification
 
 | Check | Result |
 | --- | --- |
 | `npm run compile` | Passed with Solidity 0.8.30 targeting Shanghai. |
-| `npm run test` | 91 passed, 0 failed. This includes all 69 prior tests and 22 dispute, timeout and lifecycle tests. |
-| `npm run deploy` | One Accord migration on Ganache 7.9.2 at `127.0.0.1:8545`, chain ID and network ID 1337. |
-| Deployment and transaction checks | A separate disposable Ganache instance on port 8546 verified the successful receipt, 11,417-byte matching runtime and 39 transactions across all six settlement paths. Each fully withdrawn agreement left zero registered liabilities and contract balance. |
+| `npm run test` | 95 passed, 0 failed. All 91 baseline cases plus four [stateful and callback checks](testing-plan.md#stateful-and-callback-checks). |
+| `npm run deploy` | One Accord migration on Ganache 7.9.2 at `127.0.0.1:39627` in the clean test copy, chain ID and network ID 1337. |
+| Deployment and transaction checks | The fresh deployment verified the successful receipt, 11,417-byte matching runtime and 39 transactions across all six settlement paths. Each fully withdrawn agreement left zero registered liabilities and contract balance. |
 | `npm run lint`, `npm run typecheck`, `npm run build` | Passed on the unchanged frontend scaffold. |
 | Static analysis | Slither 0.11.5 ran 101 detectors. It reported ten low-impact timestamp findings and twelve informational findings, with no medium or high findings. The earlier `locked-ether` alert remains absent. |
 | Git ignore checks | Truffle artifacts, frontend output, Ganache database paths, dependencies, coverage and wallet export paths are ignored. |
 
-The complete-lifecycle deployment at `0xAC0Fa2abf7c64A95E273D103460e98cC29Df4576` is a local test deployment on chain and network ID 1337. All timeout paths require an explicit transaction. A recipient that always rejects ETH can still have an inaccessible claim. Restarting in-memory Ganache requires a fresh migration. [Deployment record](evidence/complete-lifecycle-deployment.json) · [Security review](evidence/dispute-resolution-security-review.md) · [Testing plan](testing-plan.md)
+**Ready for local frontend integration with documented non-blocking limitations.** Reviewed `937dc72fdf897972d27c8e76b7eda399079a778e` on 2026-12-15. The [security assessment](evidence/contract-security-assessment.md) records the unresolved npm advisories and scope. The [receipt and transaction trace](evidence/contract-verification.json) and [Ganache screenshot](evidence/ganache-deployment.png) identify the disposable block 1 deployment. Seven successful withdrawals left zero wei outstanding. The test node was stopped. Use a fresh deployment for the [frontend interface](architecture.md#frontend-integration-contract).
+
+The earlier 91-test build used port 8545 for migration and 8546 for lifecycle verification. The complete-lifecycle deployment at `0xAC0Fa2abf7c64A95E273D103460e98cC29Df4576` is a local test deployment on chain and network ID 1337. All timeout paths require an explicit transaction. A recipient that always rejects ETH can still have an inaccessible claim. Restarting in-memory Ganache requires a fresh migration. [Deployment record](evidence/complete-lifecycle-deployment.json) · [Security review](evidence/dispute-resolution-security-review.md) · [Testing plan](testing-plan.md)
 
 ## Earlier verification
 

@@ -62,7 +62,7 @@ npm run deploy
 npx --no-install truffle exec scripts/verify-lifecycle.js --network development
 ```
 
-The verifier writes the deployment receipt, bytecode comparison and transaction-by-transaction ledgers to [complete-lifecycle-deployment.json](docs/evidence/complete-lifecycle-deployment.json).
+The verifier writes receipt gas, bytecode checks and step ledgers to `build/contract-verification.json`. Each run needs a newly deployed empty instance. The [reviewed run](docs/evidence/contract-verification.json), [deployment screenshot](docs/evidence/ganache-deployment.png) and [security assessment](docs/evidence/contract-security-assessment.md) are preserved separately.
 
 ## Repository guide
 

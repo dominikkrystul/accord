@@ -83,3 +83,30 @@ Approval emits only the existing `AgreementSettled` event. An indexer can associ
 Use `crypto.subtle.digest("SHA-256", bytes)` on the browser’s secure context with locally selected files. The contract stores the resulting 32-byte hashes. Verification compares the computed digest with the registered hash and reports whether the bytes match. A match establishes correspondence with the registered content. It gives no proof of authorship, delivery quality, legal compliance or file availability. File exchange happens between participants outside Accord. The MVP excludes file uploads and IPFS.
 
 Browser ABI integration, hashing and wallet interactions remain planned. [Business rules](business-rules.md) · [Decisions](decisions.md)
+
+## Frontend integration contract
+
+The tables above cover the 17 functions and ten events of the reviewed ABI. The [business rules](business-rules.md) list every permitted source state. All unlisted transitions fail. Use the exact ABI from `build/contracts/Accord.json` after compilation. Pair it with the current migration's `networks["1337"].address`, transaction receipt and deployment block. Verify the selected chain, network, receipt address and deployed code against `deployedBytecode`. A restarted local node can reuse both IDs. Discard cached addresses, event cursors and account state on a reset. The [verification address](evidence/contract-verification.json) belongs to a disposable chain.
+
+- Public reads via `.call()` are `agreementCount`, `totalOutstandingLiabilities`, `getAgreement`, `getEscrow` and `getRecipientBalance`. They accept no ETH, change no state and emit nothing. The two counters are generated getters. Recipient lookup accepts any address including zero, with (0, 0) for untouched entries on an existing ID. Invalid IDs revert even for reads.
+- The tuple uses `string` for title, `address` for the three parties, `bytes32` for both hashes, `uint8` for status and `uint256` for every other field. Use BigInt for all uint256 arithmetic and decimal strings for JSON. Never convert wei through Number. Validate Unix seconds before converting to display dates. Values may exceed the browser's date range.
+- Validate 20-byte hex addresses, compare normalized bytes and display checksummed addresses. Preserve leading zeros on 0x-prefixed 64-hex-digit hashes. Compare local file digests and all immutable fields before signing. Render titles as untrusted text. A contract caller can submit arbitrary nonempty bytes, even invalid UTF-8. Isolate decoding failures per record.
+- The other twelve functions require a signed transaction for persistent changes. Only funding takes value, exactly the recorded amount in wei. The other eleven take zero. Only creation returns a value. Obtain the new ID from the confirmed event, since concurrent creations invalidate predictions. Recheck the latest block timestamp, role, state and claim before sending and refresh after inclusion.
+- Page through bounded ranges of IDs up to a snapshot of the counter or query bounded block ranges for AgreementCreated at the configured contract. Filter indexed client and provider separately, decode the unindexed arbiter locally and deduplicate IDs. Read details for the displayed page. A third party can name a wallet without its consent.
+- Decode complete successful receipts filtered by contract address, transaction hash and ID. Count AgreementSettled once. DisputeResolved supplies the award and TimeoutSettled supplies the timeout reason. Only a Completed settlement without either companion in a complete receipt implies client approval. If logs are incomplete, show an unknown reason. One transaction can affect several IDs during a callback.
+
+### Revert handling
+
+All 21 custom errors have empty argument lists. Decode the first four bytes using the ABI. Missing revert data can also mean a nonpayable call with value, bad enum encoding, malformed calldata or an RPC failure. Distinguish these from wallet rejection and failed receipts.
+
+| Error | Condition |
+| --- | --- |
+| `EmptyTitle()`, `ZeroParticipant()`, `DuplicateParticipant()` | Empty title bytes, zero provider or arbiter, or any repeated participant at creation. |
+| `ZeroAmount()`, `ZeroTermsHash()` | Creation amount or terms digest is zero. |
+| `AgreementNotFound()`, `InvalidStatus()` | ID zero or never created, or an existing record outside the action's source states. |
+| `OnlyClient()`, `OnlyProvider()`, `OnlyArbiter()` | Sender differs from the required stored role. |
+| `TermsHashMismatch()`, `InvalidFundingAmount()`, `ZeroDeliverableHash()` | Wrong acceptance digest, wrong deposit value or missing submission digest. |
+| `DeliveryDeadlineReached()`, `ReviewDeadlineReached()`, `DisputeDeadlineReached()` | Inclusion at or after the respective active cutoff, including a nonfuture delivery deadline at creation. |
+| `DeadlineNotReached()` | Timeout attempted before its cutoff. |
+| `InvalidSettlement()` | Internal protection against a zero lock or allocation above it. No normal route should reach this error. |
+| `NothingToWithdraw()`, `WithdrawalFailed()`, `ReentrancyGuardReentrantCall()` | No positive caller claim, failed value call or nested withdrawal on any ID. |
