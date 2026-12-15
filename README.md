@@ -4,7 +4,7 @@
 
 *Accord: A Decentralized Platform for Business Agreements and Automated Escrow Payments* is an individual HSLU Blockchain Technology project (BCHAIN.H2601). The planned Ethereum DApp holds escrow for independent business agreements and supports deliverable verification, payment release and dispute handling.
 
-Accord supports agreement management, exact-wei funding, deliverable registration, client approval and provider withdrawal on local Ganache. Recovery for missed deliveries, unresolved reviews and disputes remains planned. The frontend is a React and TypeScript scaffold. [Project status](docs/project-status.md)
+Accord supports agreement management, exact-wei funding, deliverable registration, client approval, arbiter awards, refunds, permissionless timeouts and recipient withdrawals on local Ganache. The frontend remains a React and TypeScript scaffold. [Project status](docs/project-status.md)
 
 ## Setup
 
@@ -50,7 +50,19 @@ From the repository root in another terminal:
 | `npm run lint` | Lint the frontend source. |
 | `npm run typecheck` | Check frontend types without emitting files. |
 
-On the verified Apple Silicon setup, Ganache uses its bundled JavaScript fallback because the native µWS binary is unavailable for the Node ABI. Truffle and Ganache are retained for course compatibility and local use. [Contract interface](docs/architecture.md) · [Test coverage](docs/testing-plan.md) · [Settlement deployment](docs/evidence/settlement-deployment.json)
+On the verified Apple Silicon setup, Ganache uses its bundled JavaScript fallback because the native µWS binary is unavailable for the Node ABI. Truffle and Ganache are retained for course compatibility and local use. [Contract interface](docs/architecture.md) · [Test coverage](docs/testing-plan.md) · [Complete lifecycle deployment](docs/evidence/complete-lifecycle-deployment.json)
+
+### Reproduce the lifecycle verification
+
+Start a disposable local Ganache instance with `npm run ganache`. From the repository root, compile and deploy a fresh Accord instance, then run the verifier. It advances the local chain clock and executes six fictitious agreements with test ETH.
+
+```sh
+npm run compile
+npm run deploy
+npx --no-install truffle exec scripts/verify-lifecycle.js --network development
+```
+
+The verifier writes the deployment receipt, bytecode comparison and transaction-by-transaction ledgers to [complete-lifecycle-deployment.json](docs/evidence/complete-lifecycle-deployment.json).
 
 ## Repository guide
 

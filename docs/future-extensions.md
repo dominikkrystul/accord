@@ -1,6 +1,6 @@
 # Future extensions
 
-These proposals are outside the MVP. The MVP's remaining dispute, refund and timeout behavior is tracked in the [business rules](business-rules.md).
+These proposals are outside the MVP. The implemented dispute, refund and timeout rules are documented in the [business rules](business-rules.md). Browser integration and broader security verification remain pending.
 
 - Multi-milestone agreements.
 - ERP and CRM integrations.

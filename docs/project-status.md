@@ -5,8 +5,8 @@
 | R1 Agreement management | Verified on Ganache. Clients create and cancel agreements, providers accept the terms digest, and agreements can be read by ID. [Agreement management deployment](evidence/agreement-management-deployment.json) |
 | R2 Escrow funding | Verified on Ganache. The client deposits the exact wei amount once. The contract records each agreement's deposit and lock and tracks aggregate liabilities. [Escrow deployment](evidence/escrow-deployment.json) |
 | R3 Deliverable verification | Digest registration and the 48-hour review deadline are verified on-chain. Browser file hashing and comparison remain planned. |
-| R4 Conditional payment release | Client approval and provider withdrawal are verified on Ganache. Review timeout settlement remains planned. [Settlement deployment](evidence/settlement-deployment.json) |
-| R5 Disputes and refunds | Planned. Missed deliveries and unapproved submissions currently have no recovery path. |
+| R4 Conditional payment release | Client approval, permissionless review timeout and provider withdrawal are verified on Ganache. [Complete lifecycle deployment](evidence/complete-lifecycle-deployment.json) |
+| R5 Disputes and refunds | Dispute opening, both arbiter decisions, delivery refunds, dispute timeout splits and withdrawals are verified on Ganache. [Complete lifecycle deployment](evidence/complete-lifecycle-deployment.json) |
 | Frontend and course delivery | The React scaffold builds. Wallet integration, mockups, a deployment screenshot and the presentation remain pending. [Assignment requirements](assignment-requirements.md) |
 
 ## Current verification
@@ -14,14 +14,14 @@
 | Check | Result |
 | --- | --- |
 | `npm run compile` | Passed with Solidity 0.8.30 targeting Shanghai. |
-| `npm run test` | 69 passed, 0 failed. This includes 24 agreement-management, 23 escrow and 22 settlement tests. |
+| `npm run test` | 91 passed, 0 failed. This includes all 69 prior tests and 22 dispute, timeout and lifecycle tests. |
 | `npm run deploy` | One Accord migration on Ganache 7.9.2 at `127.0.0.1:8545`, chain ID and network ID 1337. |
-| Deployment and transaction checks | The successful deployment receipt and matching 9,154-byte runtime were verified. Six transactions moved agreement 1 through approval and withdrawal. The provider received 9,007,199,254,740,993 wei after accounting for gas. At the end the agreement was Completed, with zero liabilities and zero contract balance. |
+| Deployment and transaction checks | A separate disposable Ganache instance on port 8546 verified the successful receipt, 11,417-byte matching runtime and 39 transactions across all six settlement paths. Each fully withdrawn agreement left zero registered liabilities and contract balance. |
 | `npm run lint`, `npm run typecheck`, `npm run build` | Passed on the unchanged frontend scaffold. |
-| Static analysis | Slither 0.11.5 ran 101 detectors. The five low-impact and 12 informational results are documented. The earlier `locked-ether` alert no longer appears, while business-level recovery gaps remain. |
+| Static analysis | Slither 0.11.5 ran 101 detectors. It reported ten low-impact timestamp findings and twelve informational findings, with no medium or high findings. The earlier `locked-ether` alert remains absent. |
 | Git ignore checks | Truffle artifacts, frontend output, Ganache database paths, dependencies, coverage and wallet export paths are ignored. |
 
-The settlement deployment at `0x3D4c4e0F7D500A1c38275016fF5C72fA5dA33aE9` is a local test deployment. Restarting in-memory Ganache requires a fresh migration. [Deployment record](evidence/settlement-deployment.json) · [Security review](evidence/settlement-security-review.md) · [Testing plan](testing-plan.md)
+The complete-lifecycle deployment at `0xAC0Fa2abf7c64A95E273D103460e98cC29Df4576` is a local test deployment on chain and network ID 1337. All timeout paths require an explicit transaction. A recipient that always rejects ETH can still have an inaccessible claim. Restarting in-memory Ganache requires a fresh migration. [Deployment record](evidence/complete-lifecycle-deployment.json) · [Security review](evidence/dispute-resolution-security-review.md) · [Testing plan](testing-plan.md)
 
 ## Earlier verification
 
@@ -29,6 +29,7 @@ The settlement deployment at `0x3D4c4e0F7D500A1c38275016fF5C72fA5dA33aE9` is a l
 | --- | --- | --- |
 | Agreement management | 24 tests passed. Slither ran 101 detectors and reported two low-impact timestamp findings. Compilation, lint, type checking and the frontend build passed. | Deployed at block 64 on network 1337. The receipt and 5,539-byte runtime matched; the new instance held 0 wei and had no agreements. [Deployment record](evidence/agreement-management-deployment.json) · [Security review](evidence/agreement-management-security-review.md) |
 | Funding and deliverable registration | 47 tests passed. Slither ran 101 detectors and reported four low-impact timestamp findings and one medium-impact locked-ETH finding. Compilation, lint, type checking and the frontend build passed. | Deployed at block 279 on network 1337. The receipt and 7,359-byte runtime matched. Four transactions left agreement 1 Submitted with 9,007,199,254,740,993 wei locked. This historical deployment has no withdrawal path. [Deployment record](evidence/escrow-deployment.json) · [Security review](evidence/escrow-security-review.md) |
+| Approval and withdrawal | 69 tests passed. Slither ran 101 detectors and reported five low-impact timestamp findings and twelve informational findings. Compilation, lint, type checking and the frontend build passed. | Deployed at block 685 on network 1337. The receipt and 9,154-byte runtime matched. The approval route paid 9,007,199,254,740,993 wei and ended with zero liabilities and zero balance. [Deployment record](evidence/settlement-deployment.json) · [Security review](evidence/settlement-security-review.md) |
 
 The toolchain was also verified in a clean temporary checkout using `npm ci --offline --no-fund --no-audit` with a populated npm cache. A disposable probe compiled with Shanghai, migrated once to network 1337 and passed one test by returning 42. A frontend Web3.js RPC probe confirmed version 4.16.0, chain ID and exact wei conversion. Vite served the scaffold HTML and transformed entry over loopback. Lint, type checking and build passed in the checkout and clean installation. The temporary probe and chain were removed. Those results establish tool compatibility. The linked project deployment records establish Accord behavior.
 

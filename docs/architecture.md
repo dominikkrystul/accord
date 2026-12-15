@@ -1,8 +1,8 @@
-# Architecture baseline
+# Accord architecture
 
 ## System
 
-The planned React and TypeScript client will use Vite and CSS. Web3.js will read the contract and interact with the MetaMask provider. MetaMask handles permissions and transaction signing. Truffle compiles, tests and deploys the Solidity contract against Ganache CLI. Git and GitHub track the project. The application is entirely browser-side with on-chain state and no central backend or database.
+The Solidity contract owns agreement state and escrow. Truffle compiles, tests and deploys it to Ganache. The current browser build is a React and TypeScript scaffold with Vite and CSS. The planned browser workflow will use Web3.js for contract calls, MetaMask for account permission and transaction signing, and Web Crypto to hash local files. The design requires no central application backend or database. [Technology decisions](decisions.md) · [UI design](ui-design.md)
 
 The development RPC is `http://127.0.0.1:8545`, chain ID and Truffle network ID are both `1337`, and its currency is test ETH. Ganache runs the Shanghai hardfork. Truffle resolves the exact installed Solidity compiler and explicitly targets Shanghai for opcode compatibility.
 
@@ -11,7 +11,7 @@ The development RPC is `http://127.0.0.1:8545`, chain ID and Truffle network ID 
 [Accord.sol](../contracts/Accord.sol) stores agreements in a private mapping keyed by sequential IDs starting at 1. The public counter tracks successful creations, including agreements later cancelled. There is no on-chain discovery loop. Every ID-based call checks the stored ID before using the record.
 
 - The `Agreement` tuple returns `id`, `title`, `client`, `provider`, `arbiter`, `amount` in wei, `termsHash`, `deliverableHash`, `deliveryDeadline`, `reviewDeadline`, `disputeDeadline` and `status`, in that order. Deadlines use Unix seconds. The deliverable hash, review deadline and dispute deadline start at zero.
-- The `AgreementStatus` enum encodes `Created` (0), `Accepted` (1), `Funded` (2), `Submitted` (3), `Disputed` (4), `Completed` (5), `Refunded` (6), `Cancelled` (7) and `Split` (8). The dispute, refund and split transitions remain planned.
+- The `AgreementStatus` enum encodes `Created` (0), `Accepted` (1), `Funded` (2), `Submitted` (3), `Disputed` (4), `Completed` (5), `Refunded` (6), `Cancelled` (7) and `Split` (8). The final four outcomes are terminal, including after a recipient withdraws.
 
 | Implemented ABI | Responsibility |
 | --- | --- |
@@ -33,7 +33,7 @@ The three agreement-management writes are nonpayable. Acceptance and cancellatio
 | `getRecipientBalance(uint256 agreementId, address recipient) → (uint256 claimable, uint256 withdrawn)` | Reads one recipient's current claim and cumulative withdrawals in wei. |
 | `totalOutstandingLiabilities() → uint256` | Returns the aggregate wei obligation across all agreements. |
 
-`getEscrow` and `getRecipientBalance` use the same explicit ID check as `getAgreement`. Deliverable registration updates `deliverableHash`, `reviewDeadline` and `status`. The dispute deadline remains zero until the dispute workflow exists. [Escrow deployment](evidence/escrow-deployment.json)
+`getEscrow` and `getRecipientBalance` use the same explicit ID check as `getAgreement`. Deliverable registration updates `deliverableHash`, `reviewDeadline` and `status`. The dispute deadline stays zero until the client raises a dispute. [Escrow deployment](evidence/escrow-deployment.json)
 
 ## Approval and withdrawals
 
@@ -42,13 +42,13 @@ The three agreement-management writes are nonpayable. Acceptance and cancellatio
 | `approveDeliverable(uint256 agreementId)` | The original client approves a Submitted agreement strictly before its review deadline. Approval consumes its entire lock, credits the provider and sets Completed. Emits `AgreementSettled(uint256 indexed id, uint8 status, uint256 clientAmount, uint256 providerAmount)`. |
 | `withdraw(uint256 agreementId)` | A recipient with a positive claim for this agreement withdraws the full amount to their own address. Emits `FundsWithdrawn(uint256 indexed id, address indexed recipient, uint256 amount)` after the transfer succeeds. |
 
-Both calls are nonpayable. The private settlement helper takes the agreement, a terminal outcome and a client allocation. The authorized caller checks the source state and deadline. The helper rejects an empty lock or an allocation above it, credits only the stored participants, gives the provider the remainder, clears the lock and records the terminal status. It makes no external call. Approval supplies Completed and a client allocation of zero. Other settlement routes require their own authorization and state checks before calling this helper.
+Both calls are nonpayable. Each settlement entry point validates its source state, deadline and caller where applicable before invoking the private settlement helper. The helper rejects an empty lock or a client allocation above it, credits only the stored participants, gives the provider the remainder, clears the lock and records the terminal status. It performs no external call. Approval supplies Completed and a client allocation of zero.
 
 Withdrawal uses Checks-Effects-Interactions and OpenZeppelin Contracts 5.5.0's storage-based `ReentrancyGuard`. It clears the claim, increases withdrawn wei and reduces total liabilities before calling `msg.sender`. A failed transfer reverts all changes and preserves the claim. The guard covers withdrawals across all agreement IDs. Withdrawal leaves the agreement status unchanged. [Settlement deployment](evidence/settlement-deployment.json) · [Security review](evidence/settlement-security-review.md)
 
 ### Wei accounting
 
-Each agreement has a private `Escrow` record with the original deposit, current lock and per-recipient balances. Funding records the deposit and lock from `msg.value` and increases a single aggregate liability counter. Approval replaces locked wei with claimable wei, preserving liabilities and the contract balance. A successful withdrawal replaces claimable wei with withdrawn wei, reducing liabilities and the contract balance by the same amount. The getters read individual records in constant time.
+Each agreement has a private `Escrow` record with the original deposit, current lock and per-recipient balances. Funding records the deposit and lock from `msg.value` and increases a single aggregate liability counter. Settlement replaces locked wei with claimable wei, preserving liabilities and the contract balance. A successful withdrawal replaces claimable wei with withdrawn wei, reducing liabilities and the contract balance by the same amount. The getters read individual records in constant time.
 
 ```text
 Per agreement: deposited = locked + sum of claimable + sum of withdrawn
@@ -56,14 +56,27 @@ Across agreements: outstanding liabilities = sum of locked + sum of claimable
 Contract ETH balance >= outstanding liabilities
 ```
 
-The contract balance can exceed liabilities. Forced ETH changes only the balance and creates no deposit or claim. Surplus disposition remains open. [Testing plan](testing-plan.md)
+The contract balance can exceed liabilities. Forced ETH changes only the balance and creates no deposit or claim. The surplus has no withdrawal route and may remain inaccessible. [Testing plan](testing-plan.md)
 
-## Planned escrow operations
+## Disputes, refunds and timeouts
 
-| Planned functions | Responsibility |
+| Implemented ABI | Caller, deadline and result |
 | --- | --- |
-| `raiseDispute`, `resolveDispute` | Enforce the participant, state and deadline for a dispute or arbiter decision. |
-| `claimReviewTimeout`, `claimDeliveryRefund`, `settleExpiredDispute` | Enforce timeout boundaries and allocate funds under the business rules. |
+| `raiseDispute(uint256 agreementId)` | The client changes Submitted to Disputed strictly before review expiry. It sets the dispute deadline to the current block timestamp plus 72 hours and leaves custody unchanged. |
+| `resolveDispute(uint256 agreementId, uint8 outcome)` | The assigned arbiter acts strictly before dispute expiry. The Solidity enum `DisputeOutcome` admits `AwardClient` (0, Refunded) or `AwardProvider` (1, Completed). Any other ABI value reverts. |
+| `claimDeliveryRefund(uint256 agreementId)` | Anyone can settle a Funded agreement at or after delivery expiry. It becomes Refunded with the entire lock claimable by the client. |
+| `claimReviewTimeout(uint256 agreementId)` | Anyone can settle a Submitted agreement at or after review expiry. It becomes Completed with the entire lock claimable by the provider. |
+| `settleExpiredDispute(uint256 agreementId)` | Anyone can settle a Disputed agreement at or after dispute expiry. It becomes Split, with the rounded-down half claimable by the client and the remainder by the provider. |
+
+All five functions are nonpayable. A timeout needs a transaction after its deadline. Its caller earns no fee and cannot choose a beneficiary. A one-wei split creates a provider claim of one wei and no client claim.
+
+| Event | Use |
+| --- | --- |
+| `DisputeRaised(uint256 indexed id, uint256 disputeDeadline)` | Records dispute opening and the start of its resolution window. |
+| `DisputeResolved(uint256 indexed id, uint8 outcome)` | Identifies the arbiter's decision. The same receipt contains `AgreementSettled` with both allocations. |
+| `TimeoutSettled(uint256 indexed id, uint8 indexed reason, uint256 clientAmount, uint256 providerAmount)` | Identifies delivery (0), review (1) or dispute (2) timeout and exact allocations. The same receipt contains `AgreementSettled`. |
+
+Approval emits only the existing `AgreementSettled` event. An indexer can associate the additional reason event for disputes or timeouts by agreement ID and transaction hash and avoid counting the same settlement twice. Existing event signatures, enum values and read interfaces are unchanged. [Complete lifecycle deployment](evidence/complete-lifecycle-deployment.json)
 
 ## Document integrity
 

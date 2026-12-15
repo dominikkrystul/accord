@@ -16,6 +16,17 @@ contract Accord is ReentrancyGuard {
         Split
     }
 
+    enum DisputeOutcome {
+        AwardClient,
+        AwardProvider
+    }
+
+    enum TimeoutReason {
+        Delivery,
+        Review,
+        Dispute
+    }
+
     struct Agreement {
         uint256 id;
         string title;
@@ -56,6 +67,9 @@ contract Accord is ReentrancyGuard {
     error InvalidFundingAmount();
     error ZeroDeliverableHash();
     error ReviewDeadlineReached();
+    error DisputeDeadlineReached();
+    error DeadlineNotReached();
+    error OnlyArbiter();
     error InvalidSettlement();
     error NothingToWithdraw();
     error WithdrawalFailed();
@@ -70,6 +84,14 @@ contract Accord is ReentrancyGuard {
     event AgreementCancelled(uint256 indexed id, address indexed client);
     event AgreementFunded(uint256 indexed id, address indexed client, uint256 amount);
     event DeliverableSubmitted(uint256 indexed id, bytes32 deliverableHash, uint256 reviewDeadline);
+    event DisputeRaised(uint256 indexed id, uint256 disputeDeadline);
+    event DisputeResolved(uint256 indexed id, DisputeOutcome outcome);
+    event TimeoutSettled(
+        uint256 indexed id,
+        TimeoutReason indexed reason,
+        uint256 clientAmount,
+        uint256 providerAmount
+    );
     event AgreementSettled(
         uint256 indexed id,
         AgreementStatus status,
@@ -79,6 +101,7 @@ contract Accord is ReentrancyGuard {
     event FundsWithdrawn(uint256 indexed id, address indexed recipient, uint256 amount);
 
     uint256 private constant REVIEW_PERIOD = 48 hours;
+    uint256 private constant DISPUTE_PERIOD = 72 hours;
     uint256 public agreementCount;
     uint256 public totalOutstandingLiabilities;
     mapping(uint256 => Agreement) private agreements;
@@ -183,6 +206,57 @@ contract Accord is ReentrancyGuard {
         settleAgreement(agreement, AgreementStatus.Completed, 0);
     }
 
+    function raiseDispute(uint256 agreementId) external {
+        Agreement storage agreement = requireAgreement(agreementId);
+        if (msg.sender != agreement.client) revert OnlyClient();
+        if (agreement.status != AgreementStatus.Submitted) revert InvalidStatus();
+        if (block.timestamp >= agreement.reviewDeadline) revert ReviewDeadlineReached();
+
+        uint256 disputeDeadline = block.timestamp + DISPUTE_PERIOD;
+        agreement.disputeDeadline = disputeDeadline;
+        agreement.status = AgreementStatus.Disputed;
+        emit DisputeRaised(agreementId, disputeDeadline);
+    }
+
+    function resolveDispute(uint256 agreementId, DisputeOutcome outcome) external {
+        Agreement storage agreement = requireAgreement(agreementId);
+        if (msg.sender != agreement.arbiter) revert OnlyArbiter();
+        if (agreement.status != AgreementStatus.Disputed) revert InvalidStatus();
+        if (block.timestamp >= agreement.disputeDeadline) revert DisputeDeadlineReached();
+
+        if (outcome == DisputeOutcome.AwardClient) {
+            settleAgreement(agreement, AgreementStatus.Refunded, escrows[agreementId].locked);
+        } else {
+            settleAgreement(agreement, AgreementStatus.Completed, 0);
+        }
+        emit DisputeResolved(agreementId, outcome);
+    }
+
+    function claimDeliveryRefund(uint256 agreementId) external {
+        Agreement storage agreement = requireAgreement(agreementId);
+        if (agreement.status != AgreementStatus.Funded) revert InvalidStatus();
+        if (block.timestamp < agreement.deliveryDeadline) revert DeadlineNotReached();
+
+        settleTimeout(agreement, AgreementStatus.Refunded, escrows[agreementId].locked, TimeoutReason.Delivery);
+    }
+
+    function claimReviewTimeout(uint256 agreementId) external {
+        Agreement storage agreement = requireAgreement(agreementId);
+        if (agreement.status != AgreementStatus.Submitted) revert InvalidStatus();
+        if (block.timestamp < agreement.reviewDeadline) revert DeadlineNotReached();
+
+        settleTimeout(agreement, AgreementStatus.Completed, 0, TimeoutReason.Review);
+    }
+
+    function settleExpiredDispute(uint256 agreementId) external {
+        Agreement storage agreement = requireAgreement(agreementId);
+        if (agreement.status != AgreementStatus.Disputed) revert InvalidStatus();
+        if (block.timestamp < agreement.disputeDeadline) revert DeadlineNotReached();
+
+        uint256 clientAmount = escrows[agreementId].locked / 2;
+        settleTimeout(agreement, AgreementStatus.Split, clientAmount, TimeoutReason.Dispute);
+    }
+
     function withdraw(uint256 agreementId) external nonReentrant {
         requireAgreement(agreementId);
         RecipientBalance storage balance = escrows[agreementId].recipients[msg.sender];
@@ -227,17 +301,27 @@ contract Accord is ReentrancyGuard {
         Agreement storage agreement,
         AgreementStatus finalStatus,
         uint256 clientAmount
-    ) private {
+    ) private returns (uint256 providerAmount) {
         Escrow storage escrow = escrows[agreement.id];
         uint256 locked = escrow.locked;
         if (locked == 0 || clientAmount > locked) revert InvalidSettlement();
 
-        uint256 providerAmount = locked - clientAmount;
+        providerAmount = locked - clientAmount;
         escrow.locked = 0;
         agreement.status = finalStatus;
         if (clientAmount != 0) escrow.recipients[agreement.client].claimable += clientAmount;
         if (providerAmount != 0) escrow.recipients[agreement.provider].claimable += providerAmount;
 
         emit AgreementSettled(agreement.id, finalStatus, clientAmount, providerAmount);
+    }
+
+    function settleTimeout(
+        Agreement storage agreement,
+        AgreementStatus finalStatus,
+        uint256 clientAmount,
+        TimeoutReason reason
+    ) private {
+        uint256 providerAmount = settleAgreement(agreement, finalStatus, clientAmount);
+        emit TimeoutSettled(agreement.id, reason, clientAmount, providerAmount);
     }
 }

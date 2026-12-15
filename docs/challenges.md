@@ -5,10 +5,10 @@
 | Reentrancy and failed payments | Withdrawals use Checks-Effects-Interactions and OpenZeppelin's reentrancy guard. Receiver tests verify rollback and same-agreement and cross-agreement callback protection. A receiver that always rejects ETH cannot collect its claim through its current address. |
 | Incorrect access control | Explicit per-agreement role checks and negative tests for every privileged action. |
 | Duplicate payments | Enforce exactly-once funding and settlement, and consume a withdrawal claim before transferring. |
-| Locked escrow | Approved agreements can pay their providers. A missed delivery or a submission left unapproved at expiry can still lock escrow. The planned dispute path also needs an expiry fallback. Each timeout will require a transaction. |
+| Settlement and withdrawal liveness | Every funded state has a permitted settlement path after its deadline. Someone must submit the transaction and pay gas. A permanently rejecting recipient may still have an inaccessible claim even after successful settlement. |
 | Arbiter availability and trust | Parties obtain consent off-chain. Distinct addresses do not prove identity, consent or impartiality. The arbiter relies on evidence shared off-chain and can award only the entire amount to one party. |
 | Strategic dispute timeout abuse | A fixed 50/50 fallback can favor a party expecting to lose and can produce an outcome that does not match the merits. The fallback requires the expiry of the dispute period and a caller willing to pay gas. |
-| Unexpected ETH and outstanding liabilities | Funding, approval and withdrawal tests reconcile per-agreement conservation and aggregate liabilities. Forced ETH can increase only the actual contract balance. Surplus handling remains open. |
+| Unexpected ETH and outstanding liabilities | Funding, all six settlements and withdrawals are reconciled per agreement and across the contract. Forced ETH increases only the raw ETH balance. Unallocated surplus has no administrative or ordinary withdrawal path. |
 | Confidentiality and on-chain privacy | Keep files off-chain and avoid sensitive titles. Addresses, amounts, hashes and events are observable. A digest does not make predictable content secret. |
 | Legal enforceability and payment regulations | Document open legal questions before considering real payments or jurisdictions. |
 | Wallet usability and key loss | Provide clear account, network and transaction feedback. MVP has no key recovery. |

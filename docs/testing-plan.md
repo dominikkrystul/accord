@@ -31,7 +31,7 @@ The four-transaction deployment workflow recorded agreement 1 as Submitted with 
 
 ## Approval and withdrawals
 
-The full suite passes **69 tests** on Ganache 7.9.2, including all 47 agreement-management and escrow cases and 22 settlement cases. [Settlement tests](../test/settlement.test.js)
+The approval-and-withdrawal build passed **69 tests** on Ganache 7.9.2, including all 47 agreement-management and escrow cases and 22 settlement cases. All 69 still pass in the complete suite. [Settlement tests](../test/settlement.test.js)
 
 | Requirement | Contract interface | Coverage |
 | --- | --- | --- |
@@ -44,6 +44,22 @@ The eight generated cases cross four wei inputs (1, 2, `2^53 − 1`, `2^53 + 1`)
 
 The deployment verification exercised a separate six-transaction workflow. After approval, liabilities stayed equal to the provider claim. After withdrawal, the provider received the exact payment after accounting for gas, the agreement remained Completed and both liabilities and the contract balance were zero. [Settlement deployment](evidence/settlement-deployment.json) · [Settlement security review](evidence/settlement-security-review.md)
 
+## Disputes, refunds and timeouts
+
+The complete suite passed **91 Truffle tests**, including 22 new dispute, timeout and lifecycle tests. The new tests pause Ganache's miner, queue the transaction, mine an explicit timestamp and verify the resulting receipt block. Rejected transactions check receipt status and replay at that block for the exact revert data. Out-of-range enum values use Solidity's empty decoder revert. [Dispute tests](../test/disputes.test.js)
+
+| Requirement | Operation and coverage |
+| --- | --- |
+| R3–R5 | **4 competing-transition cases.** Dispute opened at the last review second, exact 72-hour deadline and event, digest and ledger preservation, wrong roles and states, attached ETH rejection, duplicate dispute, and approval or timeout rejection afterward. The final eligible delivery second and the competing missed-delivery refund are also checked. |
+| R5 | **3 arbiter cases.** Each award and terminal state, the allocation and reason events, no arbiter claim, winner withdrawal, invalid enum values, wrong actors and states, the last dispute second, and rejected repeat resolution or timeout. |
+| R4–R5 | **9 timeout and entry-point cases.** Three timeouts reject early use and accept unrelated callers at and after expiry. Competing in-period paths stop at the same boundary. The cases verify claims and withdrawals, even and odd splits, the one-wei deposit, both withdrawal orders, zero claims, absent IDs, wrong states and repeated settlement. |
+| R2, R4–R5 | **2 receiver cases.** A rejecting split provider's claim survives the revert while the client can withdraw. A callback during one payout cannot take a live claim on another agreement. Forced ETH before and after settlement stays outside both claims and liabilities. |
+| R1–R5 | **4 generated cases.** Each case rotates participant roles across six independent agreements and interleaves the six settlement routes. Inputs include 1, 100, 101 and 9,007,199,254,740,993 wei for the split, with different amounts in the other agreements. |
+
+The generated cases verified **24 settlements, 27 withdrawals, 163 mined transactions after deployment and 167 accounting checkpoints** against actual Accord bytecode. The transaction count includes eight mined duplicate-operation reverts. Every checkpoint reconciles each deposit against the participants' locked, claimable and withdrawn wei, sums outstanding liabilities, and compares them with the actual contract balance. The deterministic cases also verify agreement isolation and unchanged agreement conditions. This is bounded integration coverage. Broader fuzzing and independent review remain planned.
+
+On a separate fresh Ganache chain, the deployment verifier mined **39 successful transactions** across the six routes. It checked the receipt and runtime bytecode, all six allocations and reason events, the balance and ledger at every step, the gas-adjusted value received by each winner, and zero liabilities and contract balance after the last withdrawal in each agreement. [Verification script](../scripts/verify-lifecycle.js) · [Complete lifecycle evidence](evidence/complete-lifecycle-deployment.json) · [Security review](evidence/dispute-resolution-security-review.md)
+
 ## Planned follow-up
 
 | Requirement | Planned contract and browser checks |
@@ -51,11 +67,11 @@ The deployment verification exercised a separate six-transaction workflow. After
 | R1 browser flow | Exercise creation, acceptance against the selected terms digest, cancellation and public agreement reads from the connected frontend. |
 | R2 browser flow | Submit exact wei through the connected frontend and refresh escrow state and balances after confirmation. |
 | R3 browser flow | Assert known SHA-256 output and compare matching files and changed bytes locally. |
-| R4 | Verify permissionless review timeout, the exact review cutoff and the allocation to the provider. Exercise approval and withdrawal from the connected frontend. |
-| R5 | Exercise each dispute award, missed delivery, timeout split and odd wei amounts. Check unauthorized actions and terminal-state rejection. |
+| R4 browser flow | Exercise approval, review timeout and withdrawal from the connected frontend. |
+| R5 browser flow | Present dispute deadlines, reason events, refund and split claims, and the eligible next action for each wallet. |
 
-For each later timed transition, test immediately before, exactly at and after the deadline with controlled local chain time. Check that an unrelated account can trigger each eligible timeout without earning a reward or choosing recipients. Check that the provider receives any odd wei on a dispute timeout. Reconcile per-agreement deposits, locked funds, claims and withdrawals after every mutation, including split withdrawals in both orders and failed transfers. Check that the contract balance covers all locked and claimable wei across agreements, and that forced ETH increases only surplus during settlement and withdrawal.
+Future security work can expand randomized state sequences, simultaneous transaction ordering and recipient behavior while retaining the same wei-conservation oracle and exact deadline checks.
 
 For the end-to-end attempt, cover missing MetaMask, connect and rejection, a wrong chain, a missing deployment, account and network changes, transaction success and failure, and balance and role-based UI refresh. Collect a screenshot of an actual Accord deployment and redact any exposed credentials before saving evidence.
 
-The disposable tooling probe verified the compiler and migration setup. The agreement-management, escrow and settlement records verify actual Accord deployments. The assignment screenshot remains pending. [Agreement management deployment](evidence/agreement-management-deployment.json) · [Escrow deployment](evidence/escrow-deployment.json) · [Settlement deployment](evidence/settlement-deployment.json)
+The disposable tooling probe verified the compiler and migration setup. The named deployment records verify actual Accord deployments. The assignment screenshot remains pending.
