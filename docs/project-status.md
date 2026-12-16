@@ -4,14 +4,14 @@
 | --- | --- |
 | R1 Agreement management | Verified on Ganache. Clients create and cancel agreements, providers accept the terms digest, and agreements can be read by ID. [Agreement management deployment](evidence/agreement-management-deployment.json) |
 | R2 Escrow funding | Verified on Ganache. The client deposits the exact wei amount once. The contract records each agreement's deposit and lock and tracks aggregate liabilities. [Escrow deployment](evidence/escrow-deployment.json) |
-| R3 Deliverable verification | Digest registration and the 48-hour review deadline are verified on-chain. The browser compares example or manually supplied digests. File hashing and live retrieval remain pending. |
+| R3 Deliverable verification | Digest registration and the 48-hour review deadline are verified on-chain. The browser computes SHA-256 locally and compares selected bytes with the stored digest. Chromium verified matching and modified files on Ganache. |
 | R4 Conditional payment release | Client approval, permissionless review timeout and provider withdrawal are verified on Ganache. [Complete lifecycle deployment](evidence/complete-lifecycle-deployment.json) |
 | R5 Disputes and refunds | Dispute opening, both arbiter decisions, delivery refunds, dispute timeout splits and withdrawals are verified on Ganache. [Complete lifecycle deployment](evidence/complete-lifecycle-deployment.json) |
-| Frontend and course delivery | The [React application](ui-design.md#application-screens) implements the approved Financial Precision design. [Frontend checks](testing-plan.md#frontend-application) cover a development simulation. MetaMask, live contract reads and writes, browser hashing, the presentation and the end-to-end demo remain pending. [Assignment requirements](assignment-requirements.md) |
+| Frontend and course delivery | The [React application](ui-design.md#application-screens) defaults to live Ganache. A Chromium run exercised all six settlements and both split withdrawals. On 16 December 2026 the project author completed a separate manual MetaMask walkthrough from creation to withdrawal on persistent Ganache. The assessed demo remains pending. [Assignment requirements](assignment-requirements.md) |
 
 ## Interface design
 
-[UI/UX Design](ui-design.md) records the implemented role flows and screens. The [application](../frontend/src/App.tsx) runs independently of the prototype. The [isolated prototype](../design/README.md) uses fictional data only. Modern Business Workspace and Premium Institutional were rejected. The [original comparison](evidence/interface/index.html) remains available as historical evidence. The [built frontend](evidence/browser-dependencies.md#application-bundle) excludes Web3.js, abitype and Zod. Reassess the live adapter and provider inputs before connecting a wallet.
+[UI/UX Design](ui-design.md#application-screens) shows the live Financial Precision screens and preserves the development captures. The [isolated prototype](../design/README.md) uses fictional data. The [browser dependency assessment](evidence/browser-dependencies.md#application-bundle) records the final bundle and the trusted local-use boundary.
 
 ## Current verification
 
@@ -19,10 +19,11 @@
 | --- | --- |
 | `npm run compile` | Passed with Solidity 0.8.30 targeting Shanghai. |
 | `npm run test` | 95 passed, 0 failed. All 91 baseline cases plus four [stateful and callback checks](testing-plan.md#stateful-and-callback-checks). |
-| `npm run deploy` | One Accord migration on Ganache 7.9.2 at `127.0.0.1:39627` in the clean test copy, chain ID and network ID 1337. |
+| `npm run deploy` | Migrated Accord on Ganache 7.9.2 at `127.0.0.1:8545`, chain and network ID 1337. Exported the successful block 251 deployment and verified the 11,417-byte runtime. [Live deployment record](evidence/live-browser.json) |
 | Deployment and transaction checks | The fresh deployment verified the successful receipt, 11,417-byte matching runtime and 39 transactions across all six settlement paths. Each fully withdrawn agreement left zero registered liabilities and contract balance. |
 | `npm run lint`, `npm run typecheck`, `npm run build` | Passed for the React application with unchanged dependency pins. |
-| Frontend rules and browser | Nine [frontend tests](../frontend/test/agreements.test.mjs) passed. Chromium exercised all nine agreement states and six settlement routes with simulated data. |
+| Frontend rules and browser | 20 frontend tests passed. Chromium passed 15 live Ganache scenarios, including all six settlement routes. [Browser receipts](evidence/live-browser.json) · [Testing plan](testing-plan.md#live-browser-verification) |
+| Manual MetaMask acceptance | Six successful receipts for Agreement #1 matched the expected calls and senders. The provider withdrew 0.01 test ETH and the agreement ended Completed with no remaining claim. [Receipt and accounting record](evidence/metamask-acceptance.json) |
 | Static analysis | Slither 0.11.5 ran 101 detectors. It reported ten low-impact timestamp findings and twelve informational findings, with no medium or high findings. The earlier `locked-ether` alert remains absent. |
 | Git ignore checks | Truffle artifacts, frontend output, Ganache database paths, dependencies, coverage and wallet export paths are ignored. |
 

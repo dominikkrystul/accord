@@ -4,6 +4,7 @@ import { Heading } from "../components/common";
 import { link } from "../hooks/navigation";
 import type { Address, DocumentInfo, Simulation, Terms, Workspace, Write } from "../types/accord";
 import {
+  deadlineUtc,
   parseAmount,
   short,
   validateTerms,
@@ -37,7 +38,6 @@ export function Create({
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
-  const seconds = Date.parse(values.deadline + "Z") / 1000;
   function address(value: string): Address {
     const trimmed = value.trim();
     return validAddress(trimmed) ? trimmed : "0x";
@@ -47,7 +47,7 @@ export function Create({
     provider: address(values.provider),
     arbiter: address(values.arbiter),
     amount: parseAmount(values.amount.trim()),
-    deliveryDeadline: Number.isSafeInteger(seconds) ? BigInt(seconds) : 0n,
+    deliveryDeadline: deadlineUtc(values.deadline),
     termsHash: file && !file.error && validDigest(file.digest) ? file.digest : zeroHash,
   };
   const errors = validateTerms(terms, workspace.account, workspace.now);
@@ -60,7 +60,7 @@ export function Create({
         key === "deliveryDeadline"
           ? "deadline"
           : key === "termsHash"
-            ? file && !file.sample
+            ? simulation && file && !file.sample
               ? "digest"
               : "file"
             : key;
@@ -142,7 +142,7 @@ export function Create({
           <a className="plain" href={link("agreements")}>
             Cancel
           </a>
-          <button className="primary">Review agreement</button>
+          <button className="primary" disabled={file?.busy}>Review agreement</button>
         </div>
       </form>
     </div>

@@ -61,3 +61,8 @@ vite.config.*.timestamp-*
 *.code-workspace
 .DS_Store
 ._*
+
+# Public configuration generated from the current local Accord deployment
+/frontend/public/accord-deployment.json
+/frontend/public/accord-deployment.json.tmp
+/frontend/public/accord-deployment.json.tmp-*

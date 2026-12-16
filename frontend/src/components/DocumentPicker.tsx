@@ -1,5 +1,6 @@
-import { useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { AgreementRecord, DocumentInfo, Simulation } from "../types/accord";
+import { documentSelection } from "../utils/documents";
 import { validDigest } from "../utils/agreements";
 import { CopyValue, Disclosure, Icon } from "./common";
 
@@ -23,8 +24,11 @@ export function DocumentPicker({
   preview = true,
 }: PickerProps) {
   const input = useRef<HTMLInputElement>(null);
+  const id = useId();
+  const [selection] = useState(documentSelection);
+  useEffect(() => () => selection.clear(), [selection]);
   const examples = simulation?.examples(record, delivery);
-  const issue = value?.error || error;
+  const issue = value?.error || (!value?.busy && error);
   return (
     <div className="picker">
       <div className="picker-options">
@@ -37,10 +41,13 @@ export function DocumentPicker({
             aria-label="Choose local file"
             ref={input}
             aria-invalid={!!issue}
-            aria-describedby="document-help document-issue"
+            aria-describedby={id + "-help " + id + "-issue"}
             onChange={(e) => {
               const file = e.target.files?.[0];
-              onChange(file ? { name: file.name, size: file.size, digest: "" } : undefined);
+              e.target.value = "";
+              if (!file) return;
+              if (simulation) onChange({ name: file.name, size: file.size, digest: "" });
+              else void selection.hash(file, onChange);
             }}
           />
         </label>
@@ -51,7 +58,7 @@ export function DocumentPicker({
               name="example"
               aria-label="Simulation document"
               value={value?.sample ? value.name : ""}
-              aria-describedby="document-help document-issue"
+              aria-describedby={id + "-help " + id + "-issue"}
               aria-invalid={!!issue}
               onChange={(e) => {
                 if (input.current) input.current.value = "";
@@ -66,10 +73,12 @@ export function DocumentPicker({
           </>
         )}
       </div>
-      <small id="document-help">
+      <small id={id + "-help"}>
         {value?.sample
           ? "Simulated digest. No file was read or uploaded."
-          : "Use a sample or supply a test digest for a local file. No hashing or upload."}
+          : simulation
+            ? "Use a sample or supply a test digest for a local file. No hashing or upload."
+            : "SHA-256 runs on this device. Files stay here. Limit 16 MiB."}
       </small>
       {value && (
         <>
@@ -83,6 +92,7 @@ export function DocumentPicker({
               className="icon-button"
               onClick={() => {
                 if (input.current) input.current.value = "";
+                selection.clear();
                 onChange(undefined);
                 input.current?.focus();
               }}
@@ -90,7 +100,8 @@ export function DocumentPicker({
               <Icon name="x" />
             </button>
           </div>
-          {!value.sample && (
+          {value.busy && <p role="status">Computing SHA-256…</p>}
+          {simulation && !value.sample && (
             <label>
               Test SHA-256 digest
               <input
@@ -99,20 +110,20 @@ export function DocumentPicker({
                 autoComplete="off"
                 value={value.digest}
                 placeholder="0x followed by 64 hex digits…"
-                aria-describedby="document-issue"
+                aria-describedby={id + "-issue"}
                 aria-invalid={!!issue}
                 onChange={(e) => onChange({ ...value, digest: e.target.value.trim() })}
               />
             </label>
           )}
           {preview && validDigest(value.digest) && (
-            <Disclosure title={value.sample ? "Sample SHA-256 digest" : "Supplied SHA-256 digest"}>
+            <Disclosure title={value.sample ? "Sample SHA-256 digest" : simulation ? "Supplied SHA-256 digest" : "Computed SHA-256 digest"}>
               <CopyValue label="document digest" value={value.digest} />
             </Disclosure>
           )}
         </>
       )}
-      <span id="document-issue" className="error" role="alert">
+      <span id={id + "-issue"} className="error" role="alert">
         {issue}
       </span>
     </div>

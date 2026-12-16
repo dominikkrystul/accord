@@ -35,25 +35,31 @@ function description(event: ContractEvent, txn: Receipt, a: AgreementRecord) {
 export function Activity({
   records,
   overview = false,
+  issue,
 }: {
   records: readonly AgreementRecord[];
   overview?: boolean;
+  issue?: string;
 }) {
   const [limit, setLimit] = useState(8);
   const entries = records
     .flatMap((a) => a.history.map((txn) => ({ a, txn })))
     .reverse()
-    .sort((x, y) =>
-      x.txn.timestamp === y.txn.timestamp ? 0 : x.txn.timestamp > y.txn.timestamp ? -1 : 1,
-    );
+    .sort(({ txn: a }, { txn: b }) => {
+      const first = a.block !== undefined && b.block !== undefined ? a.block : a.timestamp;
+      const second = a.block !== undefined && b.block !== undefined ? b.block : b.timestamp;
+      const delta = first - second || (a.index ?? 0n) - (b.index ?? 0n);
+      return delta > 0n ? -1 : delta < 0n ? 1 : 0;
+    });
   if (!entries.length)
-    return (
+    return issue ? <p role="status">{issue}</p> : (
       <Empty title="No activity yet">
         <p>Confirmed agreement changes will appear here.</p>
       </Empty>
     );
   return (
     <div className={"activity" + (overview ? " feed" : "")}>
+      {issue && <p role="status">{issue}</p>}
       {entries.slice(0, limit).map(({ a, txn }) => {
         const events = txn.events.filter((event) => event.id === a.id);
         const primary = events.find((e) => e.name === "AgreementSettled") ?? events[0];

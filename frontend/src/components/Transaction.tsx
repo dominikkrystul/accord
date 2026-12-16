@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import type { AccordAdapter, Address, AgreementRecord, Transaction, Write } from "../types/accord";
 import { actionNames, allocation, claim, cutoff, date, money, roleOf } from "../utils/agreements";
 import { link, navigate } from "../hooks/navigation";
-import { Amount, CopyValue, Dialog, Disclosure, Icon } from "./common";
+import { Amount, CopyValue, Dialog, Icon } from "./common";
 
 const consequence = {
   createAgreement:
@@ -109,7 +109,8 @@ function Review({ account, record, write }: Props) {
 }
 
 const messages = {
-  pending: ["Transaction pending…", "Waiting for confirmation. Keep this window open."],
+  pending: ["Transaction pending…", "Ganache has received the transaction. Waiting for the mined receipt."],
+  unknown: ["Transaction outcome unknown", "Check MetaMask Activity. Accord will keep checking the original request before allowing another."],
   confirmed: ["Transaction confirmed", "The agreement and its payment record have been updated."],
   rejected: ["Request rejected", "Nothing was sent. You can review the action again."],
   reverted: [
@@ -171,12 +172,14 @@ export function TransactionDialog(props: Props) {
                 }
                 size={20}
               />
-              {messages[tx.state][0]}
+              {tx.state === "pending" && !tx.hash && !sim ? "Awaiting MetaMask confirmation…" : messages[tx.state][0]}
             </h3>
             <p>
               {created
                 ? "Agreement #" + created.id + " was created. No escrow has been deposited."
-                : messages[tx.state][1]}
+                : tx.state === "pending" && !tx.hash && !sim
+                  ? "Review the transaction in MetaMask and confirm or reject it."
+                  : ("detail" in tx && tx.detail) || messages[tx.state][1]}
             </p>
             {tx.state === "pending" && <progress aria-label="Awaiting transaction confirmation" />}
             {tx.state === "confirmed" ? (
@@ -184,17 +187,14 @@ export function TransactionDialog(props: Props) {
             ) : tx.hash ? (
               <CopyValue value={tx.hash} label="transaction hash" />
             ) : null}
-            {"detail" in tx && tx.detail && (
-              <Disclosure title="Technical details">
-                <code>{tx.detail}</code>
-              </Disclosure>
-            )}
+
           </div>
         )}
       </div>
       {!tx && (
         <>
           <Review {...props} />
+          {!sim && <p className="fine-print">MetaMask shows estimated gas and asks you to sign. Gas is paid in test ETH.</p>}
           {sim && (
             <label className="outcome">
               Simulation outcome

@@ -14,6 +14,7 @@ import {
 } from "../types/accord";
 
 export const zeroHash: Digest = `0x${"0".repeat(64)}`;
+export const maxTitleBytes = 512;
 export const maxUint = 2n ** 256n - 1n;
 const unit = 10n ** 18n;
 
@@ -49,9 +50,23 @@ export const validDigest = (s: string): s is Digest => /^0x[a-f0-9]{64}$/i.test(
 export const validAddress = (s: string): s is Address =>
   /^0x[a-f0-9]{40}$/i.test(s) && !/^0x0{40}$/i.test(s);
 
+export function deadlineUtc(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return 0n;
+  const date = new Date(value + ":00Z");
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 16) !== value) return 0n;
+  return BigInt(date.getTime() / 1000);
+}
+
+export function agreementId(input: string | null) {
+  if (!input || !/^[1-9]\d{0,77}$/.test(input)) return;
+  const id = BigInt(input);
+  if (id <= maxUint) return id;
+}
+
 export function validateTerms(terms: Terms, client: Address, now: bigint) {
   const issues: Partial<Record<keyof Terms, string>> = {};
   if (!terms.title.trim()) issues.title = "Enter a public agreement title.";
+  else if (new TextEncoder().encode(terms.title).length > maxTitleBytes) issues.title = "Use a title of 512 UTF-8 bytes or less.";
   if (terms.amount <= 0n || terms.amount > maxUint)
     issues.amount = "Enter a positive amount within the wei limit, with up to 18 decimal places.";
   if (terms.deliveryDeadline <= now || terms.deliveryDeadline > maxUint)
@@ -72,7 +87,7 @@ export const roleNames = {
   arbiter: "Arbiter",
   observer: "Observer",
 };
-export const roleOf = (a: AgreementRecord, account: Address): Role =>
+export const roleOf = (a: Pick<AgreementRecord, "client" | "provider" | "arbiter">, account: Address): Role =>
   roles.find((role) => same(a[role], account)) ?? "observer";
 
 export function claim(a: AgreementRecord, role: Role) {
@@ -152,6 +167,10 @@ export function summarize({ records, account, now }: Workspace) {
     attention,
     custody: locked.reduce((sum, a) => sum + a.escrow.locked, 0n),
     available: claims.reduce((sum, a) => sum + claim(a, roleOf(a, account)), 0n),
+    withdrawn: assigned.reduce((sum, a) => {
+      const role = roleOf(a, account);
+      return sum + (role === "client" || role === "provider" ? a.balances[role].withdrawn : 0n);
+    }, 0n),
   };
 }
 

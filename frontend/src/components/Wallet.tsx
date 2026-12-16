@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { AccordAdapter, Address, Connection, Wallet } from "../types/accord";
-import { date, short } from "../utils/agreements";
+import { date, money, short } from "../utils/agreements";
 import { CopyValue, Dialog, Icon } from "./common";
 
 const states = {
@@ -9,9 +9,10 @@ const states = {
   disconnected: ["Wallet disconnected", "Connect an account to see its agreements and balances."],
   missing: [
     "Wallet unavailable",
-    "A compatible wallet is required for live use. This simulation does not use MetaMask.",
+    "Open this local application in a browser with MetaMask installed.",
   ],
   wrongNetwork: ["Wrong network", "Choose the local Ganache network (chain 1337) before continuing."],
+  deploymentError: ["Accord deployment unavailable", "Verify the local contract deployment and configuration."],
   networkError: [
     "Network unavailable",
     "The network could not be reached. No balances or actions are available.",
@@ -31,6 +32,7 @@ export function WalletControl({ adapter, wallet }: { adapter: AccordAdapter; wal
       : "Wallet";
   const network = connected ? "Test ETH" : states[wallet.state][0].replace("Wallet ", "");
   function show() {
+    if (!sim && wallet.state === "disconnected") return adapter.connect();
     chooseState(wallet.state);
     chooseAccount(sim?.account);
     setOpen(true);
@@ -48,7 +50,7 @@ export function WalletControl({ adapter, wallet }: { adapter: AccordAdapter; wal
   return (
     <div className="account">
       <span className="network" title={sim ? "Simulated Ganache · Chain 1337 · Test ETH" : network}>
-        {sim ? "Simulation" : connected ? "Chain " + wallet.chainId : "Wallet"}
+        {sim ? "Simulation" : "Local Ganache"}
         <span> · {network}</span>
       </span>
       <button className="secondary wallet" onClick={show} aria-label={"Wallet settings, " + label}>
@@ -71,7 +73,15 @@ export function WalletControl({ adapter, wallet }: { adapter: AccordAdapter; wal
               <p>
                 {sim ? "Simulated Ganache" : "Ganache"} · Chain {String(wallet.chainId)}
               </p>
+              {wallet.balance !== undefined && <p><strong>{money(wallet.balance)} test ETH</strong> in this wallet</p>}
+              {!sim && <p>Use MetaMask to select a different account.</p>}
             </div>
+          )}
+          {!connected && !sim && (
+            <>
+              <p>{wallet.detail ?? states[wallet.state][1]}</p>
+              {wallet.state === "wrongNetwork" && <button className="primary" onClick={adapter.switchNetwork}>Switch to local Ganache</button>}
+            </>
           )}
           {sim && (
             <>
@@ -97,7 +107,7 @@ export function WalletControl({ adapter, wallet }: { adapter: AccordAdapter; wal
                   value={state}
                   onChange={(e) => chooseState(e.target.value as Connection)}
                 >
-                  {Object.entries(states).map(([key, [name]]) => (
+                  {Object.entries(states).filter(([key]) => key !== "deploymentError").map(([key, [name]]) => (
                     <option key={key} value={key}>
                       {name}
                     </option>
@@ -129,12 +139,13 @@ export function WalletControl({ adapter, wallet }: { adapter: AccordAdapter; wal
   );
 }
 
-export function ConnectionNotice({ adapter, state }: { adapter: AccordAdapter; state: Connection }) {
+export function ConnectionNotice({ adapter, wallet }: { adapter: AccordAdapter; wallet: Exclude<Wallet, { state: "connected" }> }) {
+  const { state, detail } = wallet;
   const [title, copy] = states[state];
   return (
     <div className="narrow unavailable" role="status">
       <h1>{title}</h1>
-      <p>{copy}</p>
+      <p>{detail ?? copy}</p>
       {state === "loading" ? (
         <div aria-hidden="true" className="skeleton">
           <i />
@@ -142,13 +153,14 @@ export function ConnectionNotice({ adapter, state }: { adapter: AccordAdapter; s
           <i />
         </div>
       ) : (
-        <button className="primary" onClick={adapter.connect}>
-          {state === "disconnected"
-            ? "Connect wallet"
-            : adapter.simulation
-              ? "Restore simulation"
-              : "Retry"}
-        </button>
+        <div className="buttons">
+          {state === "wrongNetwork" && adapter.switchNetwork && (
+            <button className="primary" onClick={adapter.switchNetwork}>Switch to local Ganache</button>
+          )}
+          <button className="secondary" onClick={state === "disconnected" ? adapter.connect : adapter.retry ?? adapter.connect}>
+            {state === "disconnected" ? "Connect wallet" : adapter.simulation ? "Restore simulation" : "Retry"}
+          </button>
+        </div>
       )}
     </div>
   );

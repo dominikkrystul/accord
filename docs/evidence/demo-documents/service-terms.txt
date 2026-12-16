@@ -1,0 +1,8 @@
+North Pier Studio | Weekly sales summary
+
+North Pier Studio commissions Cedar Lane Analytics to prepare a one-page
+sales summary for the fictional Lakeside stationery shop. The summary should
+include weekly revenue, order count and a short note on the busiest day.
+
+The client reviews the delivered summary against these three criteria. Any
+payment and deadlines are recorded in the Accord test agreement.

@@ -74,10 +74,10 @@ export function Verify({
             <div className={"result " + (matches ? "good" : "error")}>
               <Icon name={matches ? "circle-check" : "alert-circle"} size={20} />
               <div>
-                <strong>{matches ? "Digests match" : "Digests differ"} · Simulation</strong>
+                <strong>{matches ? "Digests match" : "Digests differ"}{simulation ? " · Simulation" : ""}</strong>
                 <p>
                   {matches
-                    ? "Both values are identical. No file bytes were verified."
+                    ? simulation ? "Both values are identical. No file bytes were verified." : "The selected file has the same SHA-256 digest as the on-chain record."
                     : "Check the document version, agreement and document type with the sender."}
                 </p>
               </div>
@@ -90,7 +90,7 @@ export function Verify({
         ) : (
           <p role="status">No digest is registered for this document yet.</p>
         )}
-        <strong>{file && !file.sample ? "Supplied digest" : "Computed digest (simulation)"}</strong>
+        <strong>{simulation ? (file?.sample ? "Computed digest (simulation)" : "Supplied digest") : "Computed SHA-256 digest"}</strong>
         {file && validDigest(file.digest) && !file.error ? (
           <CopyValue label="comparison digest" value={file.digest} />
         ) : (
@@ -98,15 +98,14 @@ export function Verify({
             {file?.error
               ? "Comparison unavailable."
               : file
-                ? "Enter a nonzero 32-byte test digest."
+                ? file.busy ? "Waiting for SHA-256…" : simulation ? "Enter a nonzero 32-byte test digest." : "Comparison unavailable."
                 : "Select a document to compare."}
           </p>
         )}
       </section>
       <p className="fine-print">
-        With real SHA-256 hashing, a match shows that the file bytes correspond to the registered digest,
-        assuming SHA-256 remains secure. It cannot prove authorship, quality, legal validity, availability
-        or confidentiality.
+        A SHA-256 match supports byte correspondence, assuming SHA-256 remains secure. Authorship,
+        quality, legal validity, availability and confidentiality require separate checks.
       </p>
       <a className="back" href={link("details", record.id)}>
         <Icon name="arrow-left" />

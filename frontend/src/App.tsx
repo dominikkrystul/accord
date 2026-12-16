@@ -1,11 +1,13 @@
-import { useState, useSyncExternalStore } from "react";
-import type { AccordAdapter, AgreementRecord, Workspace, Write } from "./types/accord";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import type { AccordAdapter, AgreementRecord, Transaction, Workspace, Write } from "./types/accord";
 import { followLink, link, useRoute } from "./hooks/navigation";
 import { ConnectionNotice, WalletControl } from "./components/Wallet";
 import { TransactionDialog } from "./components/Transaction";
 import { Agreements, Lookup, Overview } from "./pages/Agreements";
 import { Details } from "./pages/Details";
 import { Create } from "./pages/Create";
+import { agreementId } from "./utils/agreements";
+import { CopyValue } from "./components/common";
 import { Verify } from "./pages/Verify";
 
 const nav = [
@@ -28,19 +30,26 @@ function Pages({
   const delivery = query.get("type") === "delivery";
   const record = id === null ? undefined : workspace.records.find((a) => String(a.id) === id);
   const simulation = adapter.simulation;
+  const target = agreementId(id);
+  const waiting = !simulation && target !== undefined && !record && workspace.target !== target;
+  const lookup = <Lookup workspace={workspace} missing live={!simulation} />;
+  const loading = <p role="status">Loading agreement #{String(target)}…</p>;
+  function review(write: Write, record?: AgreementRecord) {
+    setRequest({ write, record });
+  }
   function page() {
     switch (view) {
       case "overview":
       case "activity":
         return <Overview workspace={workspace} activity={view === "activity"} />;
       case "agreements":
-        return <Agreements workspace={workspace} query={query} />;
+        return <Agreements workspace={workspace} query={query} live={!simulation} />;
       case "create":
         return (
           <Create
             workspace={workspace}
             simulation={simulation}
-            review={(write) => setRequest({ write })}
+            review={review}
           />
         );
       case "details":
@@ -50,10 +59,10 @@ function Pages({
             workspace={workspace}
             simulation={simulation}
             record={record}
-            review={(write) => setRequest({ write, record })}
+            review={(write) => review(write, record)}
           />
         ) : (
-          <Lookup workspace={workspace} missing />
+          waiting ? loading : lookup
         );
       case "verify": {
         const selected =
@@ -62,14 +71,14 @@ function Pages({
             : record;
         return selected ? (
           <Verify
-            key={String(selected.id) + delivery}
+            key={String(selected.id) + (delivery ? selected.deliverableHash : selected.termsHash)}
             record={selected}
             workspace={workspace}
             delivery={delivery}
             simulation={simulation}
           />
         ) : (
-          <Lookup workspace={workspace} missing />
+          waiting ? loading : lookup
         );
       }
       default:
@@ -96,6 +105,35 @@ function Pages({
   );
 }
 
+function SavedTransaction({ adapter, transaction }: { adapter: AccordAdapter; transaction?: Transaction }) {
+  const [issue, setIssue] = useState<string>();
+  if (!transaction || (transaction.state !== "pending" && transaction.state !== "unknown")) return null;
+  return (
+    <aside className="connection-banner" aria-label="Wallet request">
+      <p role="status">
+        {transaction.state === "pending"
+          ? (transaction.hash ? "Waiting for the Ganache receipt." : "Waiting for MetaMask approval.")
+          : transaction.detail ?? "The previous transaction outcome is unknown."}
+      </p>
+      {transaction.hash && <CopyValue value={transaction.hash} label="saved transaction hash" />}
+      {transaction.state === "unknown" && adapter.reconcile && (
+        <details>
+          <summary>Check a hash from MetaMask Activity</summary>
+          <form onSubmit={async (event) => {
+            event.preventDefault();
+            const input = new FormData(event.currentTarget).get("hash");
+            setIssue(await adapter.reconcile?.(String(input ?? "")));
+          }}>
+            <label>Transaction hash <input name="hash" maxLength={66} spellCheck={false} /></label>
+            <button className="secondary">Check receipt</button>
+            {issue && <p role="status">{issue}</p>}
+          </form>
+        </details>
+      )}
+    </aside>
+  );
+}
+
 export function App({ adapter }: { adapter: AccordAdapter }) {
   const route = useRoute();
   const active =
@@ -104,6 +142,9 @@ export function App({ adapter }: { adapter: AccordAdapter }) {
       : route.view === "details" || route.view === "create"
         ? "agreements"
         : route.view;
+  const target = route.view === "details" || route.view === "verify" ? agreementId(route.id) : undefined;
+  const activity = route.view === "activity";
+  useEffect(() => adapter.select?.(target, activity), [adapter, target, activity]);
   const wallet = useSyncExternalStore(adapter.subscribe, adapter.snapshot);
   return (
     <div onClick={followLink}>
@@ -127,10 +168,11 @@ export function App({ adapter }: { adapter: AccordAdapter }) {
         </div>
       </header>
       <main id="main" tabIndex={-1}>
+        <SavedTransaction adapter={adapter} transaction={wallet.transaction} />
         {wallet.state === "connected" ? (
           <Pages adapter={adapter} route={route} key={wallet.account} workspace={wallet} />
         ) : (
-          <ConnectionNotice adapter={adapter} state={wallet.state} />
+          <ConnectionNotice adapter={adapter} wallet={wallet} />
         )}
       </main>
     </div>

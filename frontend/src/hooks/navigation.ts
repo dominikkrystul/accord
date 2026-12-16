@@ -3,11 +3,13 @@ import { useEffect, useSyncExternalStore, type MouseEvent } from "react";
 type Page = "overview" | "activity" | "agreements" | "details" | "create" | "verify";
 
 export const mode =
-  new URLSearchParams(location.search).get("mode") ?? (import.meta.env.DEV ? "simulation" : "live");
+  import.meta.env.DEV && new URLSearchParams(location.search).get("mode") === "simulation"
+    ? "simulation"
+    : "live";
 
 export function link(view: Page, id?: bigint, fields: Record<string, string> = {}) {
   const params = new URLSearchParams();
-  if (!import.meta.env.DEV || mode !== "simulation") params.set("mode", mode);
+  if (mode === "simulation") params.set("mode", mode);
   if (view !== "overview") params.set("view", view);
   if (id) params.set("id", String(id));
   for (const [name, value] of Object.entries(fields)) if (value) params.set(name, value);

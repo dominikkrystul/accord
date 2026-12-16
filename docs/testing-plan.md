@@ -1,6 +1,6 @@
 # Testing plan
 
-Run JavaScript contract tests through Truffle on local Ganache. The HSLU design template requires at least three contract unit tests. Browser checks with MetaMask are planned. See [assignment requirements](assignment-requirements.md) and [project status](project-status.md).
+Run JavaScript contract tests through Truffle on local Ganache. The HSLU design template requires at least three contract unit tests. The project author completed manual MetaMask acceptance on 16 December 2026. See [assignment requirements](assignment-requirements.md) and [project status](project-status.md).
 
 ## Agreement management
 
@@ -77,6 +77,8 @@ The [new trace](evidence/contract-verification.json) verifies the deployment at 
 
 ## Frontend application
 
+Use the [live browser verification](#live-browser-verification) for the current application. The simulation checks below record the frontend baseline and its fixture coverage.
+
 On 2026-12-15, TypeScript, ESLint and the Vite build passed. Run `npm run typecheck`, `npm run lint`, `npm run build` and `node --test frontend/test/agreements.test.mjs` at the repository root. The nine [frontend tests](../frontend/test/agreements.test.mjs) passed. They use Node's test runner and Vite's TypeScript loader with listening sockets disabled. The tests check exact conversion through uint256 max, fixture coverage, per-wallet balances, boundaries at one second before, at and after the cutoff, invalid creation and writes, six settlements, withdrawal isolation, odd wei and independent document examples.
 
 Separately, `npm run compile` reported up-to-date artifacts. `npm test` passed all 95 existing Truffle tests on a disposable local Ganache at chain ID 1337. The Node.js fallback warning for µWS persisted. The node was stopped. Solidity, migrations, contract tests, Truffle settings and dependency pins had no Git diff. The SHA-256 values below matched the pre-implementation checks.
@@ -107,21 +109,52 @@ The [application captures](ui-design.md#application-screens) retain five desktop
 - The next phone rendering clipped the time field and broke wallet addresses just before the last character in the settlement review. Stacked narrow date inputs, adjusted the review text and kept confirmation controls within reach. Reduced the desktop detail spacing to show the full #126 activity history at 1440 × 900.
 - Keyboard checks initially caught delayed error focus and focus loss on dialog dismissal. Synchronous invalid-field focus and closing the native dialog before removal fixed both. The final checks found no page-level horizontal overflow or unlabeled inputs in the sampled views. The lowest sampled text contrast against solid backgrounds was 5.46 to 1 or higher.
 
-These results cover Chromium with synthetic inputs. Physical touch devices, classroom projection, native picker internals, screen readers, system clipboard permissions and human usability remain unverified. The review does not certify WCAG 2.2 AA compliance. Live contract interaction and the HSLU bonus demo remain pending.
+These results cover Chromium with synthetic inputs. Physical touch devices, classroom projection, native picker internals, screen readers, system clipboard permissions and human usability remain unverified. The review does not certify WCAG 2.2 AA compliance. The next section records the later live contract checks.
 
-## Planned follow-up
+## Live browser verification
 
-| Requirement | Planned contract and browser checks |
+On 15 December 2026, 20 frontend tests passed, including the nine original simulation and business-rule tests. The new cases use known SHA-256 vectors and Node crypto for independent digest checks. They cover same bytes with different names, changed bytes at the same size, empty and over-limit files, unavailable Web Crypto, rapid selection, UTC conversion in three timezones, strict ABI and RPC validation, exact wei, event decoding and persisted receipt fingerprints.
+
+Chromium ran 15 scenarios against an actual disposable Ganache deployment at chain and network 1337. The [test fixture](../frontend/test/live-browser.mjs) uses an injected EIP-1193 test provider that forwards wallet requests to Ganache through Playwright. The application reads deployed bytecode, exact accounting and live activity, and used Web Crypto to compare the actual terms and deliverable. The fixture does not supply MetaMask extension evidence. [Browser receipts and scenarios](evidence/live-browser.json) · [Live screenshots](ui-design.md#application-screens)
+
+| Settlement route | Verified recipient withdrawals |
 | --- | --- |
-| R1 browser flow | Exercise creation, acceptance against the selected terms digest, cancellation and public agreement reads from the connected frontend. |
-| R2 browser flow | Submit exact wei through the connected frontend and refresh escrow state and balances after confirmation. |
-| R3 browser flow | Assert known SHA-256 output and compare matching files and changed bytes locally. |
-| R4 browser flow | Exercise approval, review timeout and withdrawal from the connected frontend. |
-| R5 browser flow | Present dispute deadlines, reason events, refund and split claims, and the eligible next action for each wallet. |
+| Client approval | Provider withdrew 9,007,199,254,740,993 wei. |
+| Delivery timeout | Client recovered 9,007,199,254,740,993 wei. |
+| Review timeout | Provider withdrew 9,007,199,254,740,993 wei. |
+| Arbiter awards client | Client recovered 9,007,199,254,740,993 wei. |
+| Arbiter awards provider | Provider withdrew 9,007,199,254,740,993 wei. |
+| Dispute timeout | Client withdrew 4,503,599,627,370,496 wei. Provider withdrew 4,503,599,627,370,497 wei. |
+
+The observer received zero claim on each route. After all eligible withdrawals, each agreement had zero locked wei and the contract had zero outstanding liabilities. The browser also checked a fresh empty deployment, wrong chain, incorrect deployment, unavailable RPC, public lookup, rejected signing, duplicate prevention, insufficient gas balance, a mined revert, a delayed receipt, a lost response hash, page reload and account change during a read. The browser monitored outgoing requests while using local document bytes. It observed no document upload. Snapshot restoration removed the browser test transactions from the running chain.
+
+### Reproduce the browser checks
+
+Start the [local demo environment](../README.md#run-the-application) with a fresh, empty Accord deployment. Use an installed Playwright JavaScript package and compatible Chromium. The test restores a Ganache snapshot on exit. Run it against a disposable chain without other users.
+
+```sh
+PLAYWRIGHT_PACKAGE=/absolute/path/to/playwright \
+PLAYWRIGHT_CHROMIUM_EXECUTABLE=/absolute/path/to/chromium \
+node frontend/test/live-browser.mjs
+```
+
+Set `ACCORD_SCREENSHOT_DIR` to capture the live screens. To verify the course wallet workflow, follow the [demonstration](../README.md#four-minute-demonstration) in a separate MetaMask profile. Check that Connect requests account access only, wallet switching updates the visible role, each write opens an actual MetaMask confirmation, and the final withdrawal's mined receipt and balances agree.
+
+### MetaMask extension acceptance
+
+On 16 December 2026 the project author used the actual MetaMask extension on persistent local Ganache. The author authorized the site, demonstrated wrong-network detection and switching, and confirmed all six writes for Agreement #1, **Customer reporting portal**. Client and provider account changes exposed the appropriate agreement actions. The author also reported a digest match for the original delivery and a mismatch for the modified copy.
+
+Read-only RPC verification matched the six mined receipts, senders, decoded calls and events to the active deployment. Only funding carried transaction value, exactly 0.01 test ETH. The agreement ended Completed, with zero locked or claimable and the entire 0.01 test ETH recorded as withdrawn by the provider. The contract had one agreement, zero outstanding liabilities and zero ETH balance. The provider wallet gained 9,882,372,000,000,000 wei in the withdrawal block. Adding the receipt-based fee of 117,628,000,000,000 wei reconciles to the 10,000,000,000,000,000 wei payment.
+
+The independent file check reproduced the registered terms and deliverable SHA-256 digests. Both delivery files contained 197 bytes and differed only at zero-based offset 69, where ASCII `0` changed to `1`. The reviewed deadline was 18 December 2026 at 10:28:11 UTC, 48 hours after the mined submission block.
+
+The author retained the manual screenshots separately. The repository record contains the read-only procedure, actual transaction hashes, gas fees and decoded events. The earlier RPC-backed Chromium suite remains separate evidence for the six settlement routes. [Manual acceptance record](evidence/metamask-acceptance.json) · [Automated browser record](evidence/live-browser.json)
+
+## Remaining evaluation
 
 Future security work can expand randomized state sequences, simultaneous transaction ordering and recipient behavior while retaining the same wei-conservation oracle and exact deadline checks.
 
-For the end-to-end attempt, cover missing MetaMask, connect and rejection, a wrong chain, a missing deployment, account and network changes, transaction success and failure, and balance and role-based UI refresh.
+Human usability, classroom projection, and the assessed presentation remain outside these automated browser checks.
 
 The disposable tooling probe verified the compiler and migration setup. The named deployment records verify actual Accord deployments.
 
@@ -139,7 +172,7 @@ On 2026-12-15, Playwright CLI 0.1.26 drove the cached Chromium headless shell 15
 | Interactions | 65 assertions passed with reduced motion requested. They covered keyboard focus and skip navigation, balance links, combined filters and reset, invalid fields, one-wei review, dialog dismissal and focus return, both verification outcomes, actions on 15 records, file prerequisites, four transaction outcomes and eight wallet previews. Copy checks intercepted the clipboard write to compare the complete value and simulate refusal. They did not change the system clipboard. No page exceptions or external requests were observed. |
 | Accounting and build | The 15 fixtures covered nine statuses and six settlement reasons. Each deposit equalled the lock plus both recipients’ claims and withdrawals. Verified 12 assigned records, five due actions, 8.75 test ETH locked and 0.84 claimable. TypeScript, ESLint and Vite builds passed for both the prototype and scaffold. Checksums for the contract, artifact, migration, Truffle configuration, manifests, lockfile and tracked frontend files matched the pre-refinement values. |
 
-Inspection at 1024 × 768 approximated projection. Classroom conditions, physical phones, screen readers, system clipboard permissions and human usability remain unverified. File checks and wallet outcomes use fictional data. These results cover the design only. The [planned integration checks](#planned-follow-up) and live demonstration remain pending.
+Inspection at 1024 × 768 approximated projection. Classroom conditions, physical phones, screen readers, system clipboard permissions and human usability remain unverified. File checks and wallet outcomes use fictional data. These results cover the design only. The [live application evidence](#live-browser-verification) is recorded separately.
 
 ### Historical proposals
 
@@ -155,4 +188,4 @@ The [original comparison](evidence/interface/index.html) preserves the three pro
 
 [Match](evidence/interface/match.png) · [Mismatch](evidence/interface/mismatch.png) · [Wrong network](evidence/interface/wrong-network.png) · [Pending confirmation](evidence/interface/pending.png) · [Arbiter decision](evidence/interface/arbiter-decision.png) · [Public timeout](evidence/interface/public-timeout.png) · [Available claim](evidence/interface/claimable-payment.png) · [Withdrawn split](evidence/interface/withdrawn-split.png)
 
-These checks use a fixed sample clock and simulated data. No human usability trial, live account access, file hashing, signing, transaction submission or bonus demonstration was performed. Retain the [planned integration checks](#planned-follow-up).
+These checks use a fixed sample clock and simulated data. No human usability trial, live account access, file hashing, signing, transaction submission or bonus demonstration was performed. See the [later live application checks](#live-browser-verification).

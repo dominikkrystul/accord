@@ -292,9 +292,10 @@ function Decision({ workspace, record: a, simulation, review }: DetailProps) {
           delivery={!accept}
           value={file}
           onChange={setFile}
-          error={checked || file ? issue : undefined}
+          error={checked || (file && !file.busy) ? issue : undefined}
         />
       )}
+      {accept && !simulation && !issue && <p role="status">The local file matches the registered terms digest. The contract checks digest equality.</p>}
       {!!actions.length && (
         <div className="buttons">
           {actions.includes("resolveDispute") ? (
@@ -317,6 +318,7 @@ function Decision({ workspace, record: a, simulation, review }: DetailProps) {
               <button
                 key={method}
                 className={i === 0 && method !== "cancelAgreement" ? "primary" : "secondary"}
+                disabled={file?.busy && (method === "acceptAgreement" || method === "submitDeliverable")}
                 onClick={() => request(method)}
               >
                 {actionNames[method]}
@@ -366,7 +368,7 @@ export function Details(props: DetailProps) {
         <Participants a={a} role={role} />
         <section className="timeline">
           <h2>Activity</h2>
-          <Activity records={[a]} />
+          <Activity records={[a]} issue={workspace.activityIssue} />
         </section>
         <section className="conditions">
           <h2>Agreement details</h2>

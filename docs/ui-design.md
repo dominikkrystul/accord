@@ -27,15 +27,15 @@ The three primary destinations correspond to checking obligations, finding a rec
 | Overview | Trace 8.75 test ETH in custody to the three agreements with locks. Open the separate 0.84 test ETH withdrawal. Review five open decisions in deadline order or switch to Activity for confirmed events. |
 | Agreements | Search by title, ID or address and combine status or balance with role. Each row identifies the agreement, role, amount, status, deadline and next action. Open a record for full participant addresses. Reset an empty search or look up a public ID outside the assigned list. |
 | Verify document | Select an agreement and compare its terms or delivery digest with a sample or a supplied test digest. Opening verification from a record selects its ID and document type. No signature is needed. |
-| New agreement | From Overview or Agreements, enter the public title, amount, UTC cutoff, participant addresses and terms file in one form. Review the exact amount and all immutable fields before confirming the simulation. |
+| New agreement | From Overview or Agreements, enter the public title, amount, UTC cutoff, participant addresses and terms file in one form. Review the exact amount and all immutable fields before confirming in MetaMask. |
 | Agreement details | Open a row to see the current role, amount, status, cutoff, eligible actions and consequences. Compare claimable and withdrawn funds by recipient. Expand the payment breakdown, participant addresses, digests and event metadata as needed. |
-| Wallet | The header opens simulation settings. Check the address and network, switch accounts, choose a connection state or advance the clock by 24 hours. |
+| Wallet | The header opens the wallet summary with the address, network and wallet balance. Select the active account in MetaMask. |
 
 ## Steps
 
-The steps describe the intended contract workflow. The [simulation](#simulation-controls) uses test digests and fictional receipts. It never requests a signature or spends gas.
+The live application reads local Ganache and sends writes only after MetaMask approval. The development [simulation](#simulation-controls) remains available for fixture exploration.
 
-1. **Create and agree (R1).** Confirm both the provider and arbiter off-chain. Use a public title without sensitive information, three distinct nonzero wallets, an exact positive amount and a future delivery time. Select the agreed terms file. The planned browser computes SHA-256 locally and never uploads the file. Review the full addresses, UTC cutoff, wei amount and SHA-256 before registering. Creation costs gas. It does not deposit the payment. The provider should independently compare the terms before accepting.
+1. **Create and agree (R1).** Confirm both the provider and arbiter off-chain. Use a public title without sensitive information, three distinct nonzero wallets, an exact positive amount and a future delivery time. Select the agreed terms file. The browser computes SHA-256 locally and keeps the file on the device. Review the full addresses, UTC cutoff, wei amount and SHA-256 before registering. Creation costs gas. It does not deposit the payment. The provider should independently compare the terms before accepting.
 2. **Fund and register delivery (R2, R3).** The client checks the remaining work window and funds exactly once. The provider confirms the lock, exchanges the deliverable outside Accord and registers its digest. Submission starts a 48-hour review and closes the delivery refund route.
 3. **Check and decide (R3, R4).** A match between a locally computed SHA-256 digest and the registered digest supports byte correspondence under the security assumptions of SHA-256. It cannot establish authorship, quality, legal validity, availability or confidentiality. The [simulated comparison](evidence/application/verify-mobile.png) checks only the displayed values. On a mismatch, check the version and agreement with the sender. File selection and comparison do not pause a deadline. Approval makes the provider's claim available.
 4. **Resolve an exception (R5).** A client can dispute before the review cutoff. The arbiter has 72 hours from dispute inclusion to decide. If the decision window closes, a submitted transaction can split the deposit. Each recipient withdraws independently.
@@ -47,7 +47,7 @@ Use **Fill sample** for a fictional agreement or enter a title, payment, cutoff 
 
 The confirmation dialog lists the amount in test ETH and wei, applicable addresses, deadline and consequences. **Confirm simulation** uses the chosen outcome. Rejection creates no receipt. A simulated revert or network failure leaves the agreement unchanged. Pending requests block duplicate submission. Successful settlement creates recipient claims. Their withdrawals appear separately in Activity.
 
-### Planned wallet and transaction flow
+### Wallet and transaction flow
 
 On load, check for MetaMask and existing account permissions without prompting. If missing, explain where to obtain MetaMask. Request access only from **Connect wallet**. Check chain, network and the current deployment before loading the workspace. A wrong network or missing deployment blocks writes. On account or network changes, clear previous data and pending prompts, discard stale responses, then verify and reload. Never ask for wallet secrets.
 
@@ -75,7 +75,19 @@ Show **Withdraw** only for a positive claim on that ID. Omit unavailable writes 
 
 ### Application screens
 
-Chromium captured these five screens on 15 December 2026 using the default simulation account. Desktop images show 1440 × 900. Mobile images use 390 × 844 with full-page captures for details and the two forms. [Browser verification](testing-plan.md#frontend-application)
+Chromium rendered the live Ganache application on 15 December 2026 with an RPC-backed test provider. Browser actions created the agreements and mined each transaction on the disposable chain. The project author separately verified the wallet flow through the MetaMask extension on 16 December 2026. The manual screenshots remain with the author. [Manual acceptance](testing-plan.md#metamask-extension-acceptance) · [Browser verification](testing-plan.md#live-browser-verification)
+
+| Screen | Live capture |
+| --- | --- |
+| Overview | [Desktop](evidence/application/live/overview-desktop.png) · [Fresh deployment](evidence/application/live/empty-desktop.png) |
+| Agreements | [Desktop](evidence/application/live/agreements-desktop.png) |
+| Agreement details | [Desktop](evidence/application/live/details-desktop.png) |
+| Create agreement | [Desktop](evidence/application/live/create-desktop.png) |
+| Verify document | [Desktop](evidence/application/live/verify-desktop.png) · [Mobile](evidence/application/live/verify-mobile.png) |
+
+### Historical simulation captures
+
+Chromium captured these five screens on 15 December 2026 using the historical development simulation account. Desktop images show 1440 × 900. Mobile images use 390 × 844 with full-page captures for details and the two forms. [Browser verification](testing-plan.md#frontend-application)
 
 | Screen | Desktop | Mobile | What to inspect |
 | --- | --- | --- | --- |

@@ -3,9 +3,11 @@ import { link, navigate } from "../hooks/navigation";
 import { roles, statuses, type AgreementRecord, type Workspace } from "../types/accord";
 import {
   actionNames,
+  agreementId,
   claim,
   cutoff,
   date,
+  money,
   eligible,
   roleNames,
   roleOf,
@@ -95,15 +97,18 @@ function Register({ workspace, rows }: { workspace: Workspace; rows: AgreementRe
 }
 
 export function Overview({ workspace, activity }: { workspace: Workspace; activity: boolean }) {
-  const { assigned, locked, claims, attention, custody, available } = summarize(workspace);
+  const { assigned, locked, claims, attention, custody, available, withdrawn } = summarize(workspace);
   return (
     <>
       <Heading action={createLink}>Overview</Heading>
+      {workspace.discoveryIncomplete && (
+        <p role="status">Showing agreements from the latest 32 public IDs. Account totals are incomplete.</p>
+      )}
       <section className="balances" aria-label="Escrow summary">
         <div>
           <h2>Locked in escrow</h2>
           <span className="scope">Across all your roles</span>
-          <Amount value={custody} />
+          {workspace.discoveryIncomplete ? <p>Total unavailable</p> : <Amount value={custody} />}
           {locked.length ? (
             <a href={link("agreements", undefined, { status: "Locked" })}>
               View {locked.length} agreement{locked.length === 1 ? "" : "s"}
@@ -116,7 +121,7 @@ export function Overview({ workspace, activity }: { workspace: Workspace; activi
         <div>
           <h2>Available to withdraw</h2>
           <span className="scope">For your wallet</span>
-          <Amount value={available} />
+          {workspace.discoveryIncomplete ? <p>Total unavailable</p> : <Amount value={available} />}
           {claims.length ? (
             <a
               href={
@@ -133,6 +138,12 @@ export function Overview({ workspace, activity }: { workspace: Workspace; activi
           )}
         </div>
       </section>
+      {workspace.liabilities !== undefined && (
+        <p className="fine-print">
+          Withdrawn by your wallet: {workspace.discoveryIncomplete ? "Total unavailable" : money(withdrawn) + " ETH"} ·
+          Contract liabilities: {money(workspace.liabilities)} ETH
+        </p>
+      )}
       <nav className="tabs" aria-label="Overview">
         <a href={link("overview")} aria-current={!activity ? "page" : undefined}>
           Needs attention <span>{attention.length}</span>
@@ -146,7 +157,7 @@ export function Overview({ workspace, activity }: { workspace: Workspace; activi
         </time>
       </nav>
       {activity ? (
-        <Activity records={assigned} overview />
+        <Activity records={assigned} issue={workspace.activityIssue} overview />
       ) : attention.length ? (
         <Register workspace={workspace} rows={attention} />
       ) : (
@@ -163,7 +174,7 @@ export function Overview({ workspace, activity }: { workspace: Workspace; activi
   );
 }
 
-export function Lookup({ workspace, missing = false }: { workspace: Workspace; missing?: boolean }) {
+export function Lookup({ workspace, missing = false, live = false }: { workspace: Workspace; missing?: boolean; live?: boolean }) {
   const [error, setError] = useState("");
   const [open, setOpen] = useState(false);
   return (
@@ -193,14 +204,15 @@ export function Lookup({ workspace, missing = false }: { workspace: Workspace; m
               e.preventDefault();
               const input = e.currentTarget.elements.namedItem("agreementId") as HTMLInputElement;
               const id = input.value.trim().replace(/^#/, "");
-              const found = workspace.records.find((a) => String(a.id) === id);
-              if (!found) {
+              const found = agreementId(id);
+              if (!found || (live ? workspace.count !== undefined && found > workspace.count
+                : !workspace.records.some((a) => a.id === found))) {
                 setError("No record found. Check the ID and try again.");
                 input.focus();
                 return;
               }
               setOpen(false);
-              navigate(link("details", found.id));
+              navigate(link("details", found));
             }}
           >
             <label>
@@ -227,7 +239,7 @@ export function Lookup({ workspace, missing = false }: { workspace: Workspace; m
   );
 }
 
-export function Agreements({ workspace, query }: { workspace: Workspace; query: URLSearchParams }) {
+export function Agreements({ workspace, query, live }: { workspace: Workspace; query: URLSearchParams; live: boolean }) {
   const { assigned } = summarize(workspace);
   const filters = {
     q: query.get("q") ?? "",
@@ -255,6 +267,9 @@ export function Agreements({ workspace, query }: { workspace: Workspace; query: 
   return (
     <>
       <Heading action={createLink}>Agreements</Heading>
+      {workspace.discoveryIncomplete && (
+        <p role="status">Showing the latest 32 public IDs. Use public lookup for older agreements.</p>
+      )}
       <div className="filters">
         <div className="search">
           <Icon name="search" size={18} />
@@ -302,7 +317,7 @@ export function Agreements({ workspace, query }: { workspace: Workspace; query: 
         <span className="count" role="status">
           {rows.length} result{rows.length === 1 ? "" : "s"}
         </span>
-        <Lookup workspace={workspace} />
+        <Lookup workspace={workspace} live={live} />
       </div>
       {rows.length ? (
         <Register workspace={workspace} rows={rows} />

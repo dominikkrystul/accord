@@ -1,0 +1,341 @@
+{
+  "date": "2026-12-16",
+  "provenance": {
+    "manualInteraction": "The project author operated the actual MetaMask extension and manually confirmed all six writes.",
+    "authorReportedUiChecks": [
+      "Account authorization",
+      "Wrong-network detection and switch to local Ganache",
+      "Client/provider wallet switching and agreement-specific role detection",
+      "Original terms verification before acceptance",
+      "Exact-value funding",
+      "Deliverable registration",
+      "Original deliverable match",
+      "Modified deliverable mismatch",
+      "Client approval",
+      "Provider withdrawal and no remaining claim"
+    ],
+    "screenshots": "Retained by the project author. No manual captures were located in the repository for this record.",
+    "independentVerification": "Read-only calls to persistent Ganache using the active frontend configuration and compiled Accord ABI.",
+    "separateAutomatedEvidence": "docs/evidence/live-browser.json"
+  },
+  "network": {
+    "rpcUrl": "http://127.0.0.1:8545",
+    "version": "Ganache/v7.9.2/EthereumJS TestRPC/v7.9.2/ethereum-js",
+    "chainId": 1337,
+    "networkId": 1337,
+    "genesisHash": "0x622fb1bd5c5af056b99714bad9b43cdf7a48188dffd70a90eb5f6c071ac2d292",
+    "verifiedAsOfBlock": 7,
+    "verifiedAsOfBlockHash": "0x615236f3a9e62ab76ce623642584f4adf912f7baa21dbcd2a23008ee9c82ba07"
+  },
+  "deployment": {
+    "address": "0x3657a582baf60f15bd4c92f53db43f9d246a870f",
+    "blockNumber": 1,
+    "blockHash": "0x26d273daed4cf8197844d256c438b405d24a6a1b6dca8e546e3d8b41b58046f5",
+    "transactionHash": "0x9e488b8713fb53f687d54fe32b4a7af6b77a967fe63903f1c736bec128e305a5",
+    "runtimeHash": "0x56b5d5758c0924b7569cf362faf763b07417f3fb36e10b1db63fe6a2c4fe12b0"
+  },
+  "agreement": {
+    "id": "1",
+    "title": "Customer reporting portal",
+    "client": "0x7436e0826cf93e44052f2a19daf5c575eb4f203b",
+    "provider": "0xb788f1eca52e0ed4ed5b3c1587a8d550d16260e8",
+    "arbiter": "0x83d14124983a78a24ace8adeda499e2a8efce561",
+    "amount": "10000000000000000",
+    "termsHash": "0xaae8c5b257c9a700de0a63f68b9721cc52b5edf2e2b17a05a759939873e80b0b",
+    "deliverableHash": "0x608f8c0dec5e7750819c43b6b2d16f478e4df35f18e4fcbd148421f4ba54dbe1",
+    "deliveryDeadline": "1797984000",
+    "reviewDeadline": "1797589691",
+    "disputeDeadline": "0",
+    "status": "5",
+    "statusName": "Completed",
+    "deliveryDeadlineUtc": "2026-12-23T00:00:00.000Z",
+    "reviewDeadlineUtc": "2026-12-18T10:28:11.000Z"
+  },
+  "transactions": [
+    {
+      "hash": "0x008ccd99597b1fad7d3bc56974fd52ac63df7d35faa782ca2324194c8123d3b0",
+      "blockNumber": 2,
+      "blockHash": "0x9066be1f72b6ab184b9bb291ec9e6162750cbf65c1bf04a507f66c55bc2ca811",
+      "blockTimestampUtc": "2026-12-16T10:18:11.000Z",
+      "blockTimestampUnix": "1797416291",
+      "transactionIndex": 0,
+      "sender": "0x7436e0826cf93e44052f2a19daf5c575eb4f203b",
+      "contractAddress": "0x3657a582baf60f15bd4c92f53db43f9d246a870f",
+      "function": "createAgreement",
+      "arguments": {
+        "title": "Customer reporting portal",
+        "provider": "0xb788f1eca52e0ed4ed5b3c1587a8d550d16260e8",
+        "arbiter": "0x83d14124983a78a24ace8adeda499e2a8efce561",
+        "amount": "10000000000000000",
+        "termsHash": "0xaae8c5b257c9a700de0a63f68b9721cc52b5edf2e2b17a05a759939873e80b0b",
+        "deliveryDeadline": "1797984000"
+      },
+      "valueWei": "0",
+      "receiptStatus": "0x1",
+      "gasUsed": "237184",
+      "effectiveGasPriceWei": "2000000000",
+      "gasFeeWei": "474368000000000",
+      "stateAfterBlock": "0",
+      "events": [
+        {
+          "name": "AgreementCreated",
+          "logIndex": 0,
+          "fields": {
+            "id": "1",
+            "client": "0x7436e0826cf93e44052f2a19daf5c575eb4f203b",
+            "provider": "0xb788f1eca52e0ed4ed5b3c1587a8d550d16260e8",
+            "arbiter": "0x83d14124983a78a24ace8adeda499e2a8efce561"
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x7f546e4c719e04cccfae9f849c9f9b263bab716603b2dd37594845ea5f935411",
+      "blockNumber": 3,
+      "blockHash": "0xd489212f80c9b9cd1a961cd85576fe64c449dacbff33a3a3647a38e2ba4ff759",
+      "blockTimestampUtc": "2026-12-16T10:22:30.000Z",
+      "blockTimestampUnix": "1797416550",
+      "transactionIndex": 0,
+      "sender": "0xb788f1eca52e0ed4ed5b3c1587a8d550d16260e8",
+      "contractAddress": "0x3657a582baf60f15bd4c92f53db43f9d246a870f",
+      "function": "acceptAgreement",
+      "arguments": {
+        "id": "1",
+        "expectedTermsHash": "0xaae8c5b257c9a700de0a63f68b9721cc52b5edf2e2b17a05a759939873e80b0b"
+      },
+      "valueWei": "0",
+      "receiptStatus": "0x1",
+      "gasUsed": "54997",
+      "effectiveGasPriceWei": "2000000000",
+      "gasFeeWei": "109994000000000",
+      "stateAfterBlock": "1",
+      "events": [
+        {
+          "name": "AgreementAccepted",
+          "logIndex": 0,
+          "fields": {
+            "id": "1",
+            "provider": "0xb788f1eca52e0ed4ed5b3c1587a8d550d16260e8"
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x0f17f10364981e71c62736d0e0c02e01410c77d4d7532796a13557e566b64e33",
+      "blockNumber": 4,
+      "blockHash": "0xf8b7298873a59fa7d320fee945ebd9188575892aca50880cfe96c2c0b3d68649",
+      "blockTimestampUtc": "2026-12-16T10:24:31.000Z",
+      "blockTimestampUnix": "1797416671",
+      "transactionIndex": 0,
+      "sender": "0x7436e0826cf93e44052f2a19daf5c575eb4f203b",
+      "contractAddress": "0x3657a582baf60f15bd4c92f53db43f9d246a870f",
+      "function": "fundAgreement",
+      "arguments": {
+        "agreementId": "1"
+      },
+      "valueWei": "10000000000000000",
+      "receiptStatus": "0x1",
+      "gasUsed": "104228",
+      "effectiveGasPriceWei": "2000000000",
+      "gasFeeWei": "208456000000000",
+      "stateAfterBlock": "2",
+      "events": [
+        {
+          "name": "AgreementFunded",
+          "logIndex": 0,
+          "fields": {
+            "id": "1",
+            "client": "0x7436e0826cf93e44052f2a19daf5c575eb4f203b",
+            "amount": "10000000000000000"
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0xb1271c636d189578217a7d843ff3cdef3699066349f1b3dbdc01d0fd37e0eb8e",
+      "blockNumber": 5,
+      "blockHash": "0xc56be4f323a6ef7fb98b9719862cc2a241915da9daab48b60c7855a462bbc42a",
+      "blockTimestampUtc": "2026-12-16T10:28:11.000Z",
+      "blockTimestampUnix": "1797416891",
+      "transactionIndex": 0,
+      "sender": "0xb788f1eca52e0ed4ed5b3c1587a8d550d16260e8",
+      "contractAddress": "0x3657a582baf60f15bd4c92f53db43f9d246a870f",
+      "function": "submitDeliverable",
+      "arguments": {
+        "agreementId": "1",
+        "deliverableHash": "0x608f8c0dec5e7750819c43b6b2d16f478e4df35f18e4fcbd148421f4ba54dbe1"
+      },
+      "valueWei": "0",
+      "receiptStatus": "0x1",
+      "gasUsed": "80631",
+      "effectiveGasPriceWei": "2000000000",
+      "gasFeeWei": "161262000000000",
+      "stateAfterBlock": "3",
+      "events": [
+        {
+          "name": "DeliverableSubmitted",
+          "logIndex": 0,
+          "fields": {
+            "id": "1",
+            "deliverableHash": "0x608f8c0dec5e7750819c43b6b2d16f478e4df35f18e4fcbd148421f4ba54dbe1",
+            "reviewDeadline": "1797589691"
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x9b9dddb6ba3441ac322093e9d7a1aa525a6fdcdcd0a44c00eb65c6c67f6e68a4",
+      "blockNumber": 6,
+      "blockHash": "0x89719e3b7223369480494d3976e7a163d7a7efa30480c43c3dee0f5d8f8903e8",
+      "blockTimestampUtc": "2026-12-16T10:32:37.000Z",
+      "blockTimestampUnix": "1797417157",
+      "transactionIndex": 0,
+      "sender": "0x7436e0826cf93e44052f2a19daf5c575eb4f203b",
+      "contractAddress": "0x3657a582baf60f15bd4c92f53db43f9d246a870f",
+      "function": "approveDeliverable",
+      "arguments": {
+        "agreementId": "1"
+      },
+      "valueWei": "0",
+      "receiptStatus": "0x1",
+      "gasUsed": "61318",
+      "effectiveGasPriceWei": "2000000000",
+      "gasFeeWei": "122636000000000",
+      "stateAfterBlock": "5",
+      "events": [
+        {
+          "name": "AgreementSettled",
+          "logIndex": 0,
+          "fields": {
+            "id": "1",
+            "status": "5",
+            "clientAmount": "0",
+            "providerAmount": "10000000000000000"
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x8b5ca2769cafde7e69d0c4b5ab1c3655512bd35b08a538c2b06d6bc9bc5dd373",
+      "blockNumber": 7,
+      "blockHash": "0x615236f3a9e62ab76ce623642584f4adf912f7baa21dbcd2a23008ee9c82ba07",
+      "blockTimestampUtc": "2026-12-16T10:34:31.000Z",
+      "blockTimestampUnix": "1797417271",
+      "transactionIndex": 0,
+      "sender": "0xb788f1eca52e0ed4ed5b3c1587a8d550d16260e8",
+      "contractAddress": "0x3657a582baf60f15bd4c92f53db43f9d246a870f",
+      "function": "withdraw",
+      "arguments": {
+        "agreementId": "1"
+      },
+      "valueWei": "0",
+      "receiptStatus": "0x1",
+      "gasUsed": "58814",
+      "effectiveGasPriceWei": "2000000000",
+      "gasFeeWei": "117628000000000",
+      "stateAfterBlock": "5",
+      "events": [
+        {
+          "name": "FundsWithdrawn",
+          "logIndex": 0,
+          "fields": {
+            "id": "1",
+            "recipient": "0xb788f1eca52e0ed4ed5b3c1587a8d550d16260e8",
+            "amount": "10000000000000000"
+          }
+        }
+      ]
+    }
+  ],
+  "accounting": {
+    "agreement": {
+      "depositedWei": "10000000000000000",
+      "lockedWei": "0",
+      "clientClaimableWei": "0",
+      "providerClaimableWei": "0",
+      "clientWithdrawnWei": "0",
+      "providerWithdrawnWei": "10000000000000000"
+    },
+    "contract": {
+      "agreementCount": "1",
+      "outstandingLiabilitiesWei": "0",
+      "agreementLiabilitiesWei": "0",
+      "otherAgreementLiabilitiesWei": "0",
+      "summedLiabilitiesWei": "0",
+      "balanceWei": "0",
+      "unallocatedSurplusWei": "0"
+    },
+    "providerPayment": {
+      "beforeBlock": 6,
+      "withdrawalBlock": 7,
+      "onlyTransactionInWithdrawalBlock": true,
+      "balanceBeforeWei": "999999728744000000000",
+      "balanceAfterWei": "1000009611116000000000",
+      "grossPaymentWei": "10000000000000000",
+      "netBalanceIncreaseWei": "9882372000000000",
+      "withdrawalGasFeeWei": "117628000000000",
+      "balanceIncreasePlusGasWei": "10000000000000000",
+      "contractBalanceBeforeWei": "10000000000000000",
+      "contractBalanceAfterWei": "0",
+      "contractOutflowWei": "10000000000000000",
+      "claimableBeforeWei": "10000000000000000",
+      "claimableAfterWei": "0"
+    }
+  },
+  "documents": {
+    "terms": {
+      "path": "docs/evidence/demo-documents/service-terms.txt",
+      "sizeBytes": 406,
+      "sha256": "0xaae8c5b257c9a700de0a63f68b9721cc52b5edf2e2b17a05a759939873e80b0b",
+      "matchesRegisteredDigest": true
+    },
+    "originalDeliverable": {
+      "path": "docs/evidence/demo-documents/sales-summary.txt",
+      "sizeBytes": 197,
+      "sha256": "0x608f8c0dec5e7750819c43b6b2d16f478e4df35f18e4fcbd148421f4ba54dbe1",
+      "matchesRegisteredDigest": true
+    },
+    "modifiedDeliverable": {
+      "path": "docs/evidence/demo-documents/sales-summary-modified.txt",
+      "sizeBytes": 197,
+      "sha256": "0xfa51b57eef83a9a73b7b6c3bf07d6b84c26722a26baffd4c39b7d062c820f7c3",
+      "matchesRegisteredDigest": false
+    },
+    "differingBytes": [
+      {
+        "offsetZeroBased": 69,
+        "originalByte": 48,
+        "modifiedByte": 49
+      }
+    ],
+    "submissionBlockTimestampUtc": "2026-12-16T10:28:11.000Z",
+    "reviewDeadlineUtc": "2026-12-18T10:28:11.000Z",
+    "reviewWindowSeconds": "172800"
+  },
+  "verification": {
+    "checks": {
+      "activeDeployment": true,
+      "agreementIdentity": true,
+      "finalAgreementAccounting": true,
+      "receipt:createAgreement": true,
+      "receipt:acceptAgreement": true,
+      "receipt:fundAgreement": true,
+      "receipt:submitDeliverable": true,
+      "receipt:approveDeliverable": true,
+      "receipt:withdraw": true,
+      "completeHistoryAndExpectedSenders": true,
+      "argumentsAndEventAllocations": true,
+      "termsDigest": true,
+      "deliverableDigests": true,
+      "reviewDeadline": true,
+      "contractWideReconciliation": true,
+      "providerPaymentAndActualFee": true
+    },
+    "reproducibility": [
+      "Read the active frontend configuration and compare the deployment receipt, block hash and eth_getCode against the compiled artifact.",
+      "Query eth_getLogs for the deployment address with topics [null, padded agreement ID] through the recorded verification head. For each hash read eth_getTransactionByHash, eth_getTransactionReceipt and eth_getBlockByNumber. Decode inputs and events with the compiled ABI.",
+      "At the recorded verification block use eth_call for getAgreement, getEscrow, getRecipientBalance, agreementCount and totalOutstandingLiabilities. Use eth_getBalance separately for contract and provider balances at the blocks identified above.",
+      "Compute each fee as gasUsed times effectiveGasPrice. Hash the local file bytes with shasum -a 256 and compare the original and modified deliverables with cmp -l, which reports one-based byte positions and octal byte values."
+    ]
+  }
+}

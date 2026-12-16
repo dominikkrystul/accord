@@ -7,16 +7,20 @@
     "node": "22.23.2",
     "npm": "10.9.8"
   },
-  "workspaces": ["frontend"],
+  "workspaces": [
+    "frontend"
+  ],
   "scripts": {
-    "ganache": "ganache --server.host 127.0.0.1 --server.port 8545 --chain.chainId 1337 --chain.networkId 1337 --chain.hardfork shanghai --logging.quiet",
+    "start": "node scripts/start.js",
+    "ganache": "node scripts/start.js --chain-only",
     "compile": "truffle compile",
     "test": "truffle test --network development",
-    "deploy": "truffle migrate --network development",
+    "deploy": "node scripts/check-ganache.js && truffle migrate --reset --network development && npm run export:deployment",
     "dev": "npm run dev --workspace @accord/frontend",
     "build": "npm run build --workspace @accord/frontend",
     "lint": "npm run lint --workspace @accord/frontend",
-    "typecheck": "npm run typecheck --workspace @accord/frontend"
+    "typecheck": "npm run typecheck --workspace @accord/frontend",
+    "export:deployment": "node scripts/export-deployment.js"
   },
   "devDependencies": {
     "ganache": "7.9.2",

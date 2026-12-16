@@ -67,6 +67,8 @@ export interface Receipt {
   hash: Digest;
   sender: Address;
   timestamp: bigint;
+  block?: bigint;
+  index?: bigint;
   complete: boolean;
   events: ContractEvent[];
 }
@@ -98,18 +100,24 @@ export type Write = { method: "createAgreement"; terms: Terms } | Action;
 export type Transaction =
   | { state: "pending"; hash?: Digest }
   | { state: "confirmed"; receipt: Receipt }
-  | { state: "rejected" | "reverted" | "failed"; detail?: string; hash?: Digest };
+  | { state: "rejected" | "reverted" | "failed" | "unknown"; detail?: string; hash?: Digest };
 
 export type Connection =
-  "missing" | "disconnected" | "wrongNetwork" | "networkError" | "loading" | "connected";
+  "missing" | "disconnected" | "wrongNetwork" | "networkError" | "deploymentError" | "loading" | "connected";
 export interface Workspace {
   state: "connected";
   chainId: bigint;
   account: Address;
   now: bigint;
   records: readonly AgreementRecord[];
+  balance?: bigint;
+  count?: bigint;
+  liabilities?: bigint;
+  discoveryIncomplete?: boolean;
+  activityIssue?: string;
+  target?: bigint;
 }
-export type Wallet = Workspace | { state: Exclude<Connection, "connected"> };
+export type Wallet = (Workspace | { state: Exclude<Connection, "connected">; detail?: string }) & { transaction?: Transaction };
 
 export interface DocumentInfo {
   name: string;
@@ -117,6 +125,7 @@ export interface DocumentInfo {
   digest: string;
   error?: string;
   sample?: boolean;
+  busy?: boolean;
 }
 
 export interface Simulation {
@@ -133,6 +142,10 @@ export interface AccordAdapter {
   subscribe: (listener: () => void) => () => void;
   snapshot: () => Wallet;
   connect: () => void;
+  retry?: () => void;
+  switchNetwork?: () => void;
+  select?: (id: bigint | undefined, activity: boolean) => void;
+  reconcile?: (hash: string) => Promise<string | undefined>;
   send: (
     sender: Address,
     write: Write,

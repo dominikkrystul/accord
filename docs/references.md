@@ -110,3 +110,11 @@ Package archives and their license files were inspected on 2026-12-15. Font file
 | [Tabler Icons 3.34.1](https://registry.npmjs.org/@tabler/icons/-/icons-3.34.1.tgz) | [Application sprite](../frontend/public/icons.svg) and [prototype sprite](../design/assets/icons.svg), Paweł Kuna. [Application MIT notice](../frontend/public/tabler-LICENSE.txt) · [Prototype notice](../design/assets/tabler-LICENSE.txt) |
 
 The [browser dependency assessment](evidence/browser-dependencies.md) used the npm advisory metadata returned on 2026-12-15, the lockfile, the installed validator source and local Vite module output. The browser audit covered the frontend workspace with development dependencies omitted.
+
+
+### Live wallet and document integration
+
+- MetaMask, [Ethereum provider API](https://docs.metamask.io/wallet/reference/provider-api/). Account and chain events, request handling and listener cleanup.
+- Ethereum Improvement Proposals, [EIP-1193](https://eips.ethereum.org/EIPS/eip-1193) and [EIP-6963](https://eips.ethereum.org/EIPS/eip-6963). Provider requests, connection events and wallet discovery.
+- Web3.js, [ABI utilities](https://docs.web3js.org/libdocs/ABI). Function signatures, encoded arguments and event decoding.
+- W3C, [Web Cryptography API](https://www.w3.org/TR/WebCryptoAPI/). Secure browser context and SHA-256 digest computation.

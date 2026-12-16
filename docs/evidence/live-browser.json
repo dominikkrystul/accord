@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-15",
+  "note": "Chromium against disposable Ganache using an RPC-backed injected provider fixture. Ganache snapshot restored after the run; transaction hashes identify the observed test run.",
+  "deployment": {
+    "address": "0x16CE289201d16fB15f63Bf06Dc6871e21d57D3C9",
+    "chainId": 1337,
+    "networkId": 1337,
+    "blockNumber": 251,
+    "blockHash": "0x8cfb869d35c04cd3c5391689d1e0fc019e3b474fe49448112f57522691c3f088",
+    "transactionHash": "0x05bf09465b3dbae81f4fa0fdc5835dca3a91a39c7bc91a1ec1eccfb692ac052d",
+    "runtimeHash": "0x56b5d5758c0924b7569cf362faf763b07417f3fb36e10b1db63fe6a2c4fe12b0"
+  },
+  "checks": [
+    "Missing wallet and no simulation fallback",
+    "Passive check, explicit connect and empty live workspace",
+    "Wrong network, stale deployment, and unavailable RPC",
+    "Approval route, real digest match and one-byte mismatch, provider withdrawal",
+    "Missed delivery refund from public lookup and client withdrawal",
+    "Review timeout and provider withdrawal",
+    "Arbiter awards client and recipient withdraws",
+    "Arbiter awards provider and recipient withdraws",
+    "Dispute timeout, odd wei assigned to provider and both withdrawals",
+    "Cancellation, wallet rejection and prevention of a duplicate submission",
+    "Mined revert is shown separately from a confirmed action",
+    "A missing receipt survives reload and blocks a second request until reconciliation",
+    "Lost hash requires a matching receipt from MetaMask Activity",
+    "Insufficient wallet funds stop signing",
+    "Stale account response, provider disconnect and latest account recovery"
+  ],
+  "provider": "RPC-backed test fixture",
+  "routes": [
+    {
+      "id": "1",
+      "reason": "Client approval",
+      "status": "5",
+      "clientWei": "0",
+      "providerWei": "9007199254740993",
+      "transactions": [
+        "0xa337855049533e96590cf00d6af62f81726d20de752b30b6de944d2bd87b6d37",
+        "0x1b337af02909bdcdc37ce5eea16c3abb9a9728a531621ebe90f74721fbddfad7",
+        "0x87e624b50256207e5366da5eaf7677541edfbaf4b07e66deb8d34b7c584aafda",
+        "0xf873a03380d0904d10d422b27e65b5af487dcfbcb7121ab7ba1c49783c6a99d2",
+        "0x32c54304b6d06e726c4579153e01ec5627914657841bcfa398ca684c50de5af9",
+        "0xe3f899411950a9f6e8d4254044e3c8efcc984ae3262caf6775300e8fd1039640"
+      ]
+    },
+    {
+      "id": "2",
+      "reason": "Delivery timeout",
+      "status": "6",
+      "clientWei": "9007199254740993",
+      "providerWei": "0",
+      "transactions": [
+        "0xbb5c03c8fdbaecc8cd7838bd72777e54cce906bfb8387e5d688b84fab6f47dea",
+        "0x54c71df3cd05de3cc22692749cc2ede4e5bdf29db3221ec9c011c7c44205b05d",
+        "0x0e7f8c45566be86ee68f7f08f1598eddb566a1c1e10251615e7073c50f3e2c85",
+        "0x116ffda993f4698687fbb297f1c283283edeb8177a6e30ddb8e006a9fc899944",
+        "0xe9e92e341a195aa6e0df9a6a6539614e0863865b803e272d2edb18bc9a2bd39e"
+      ]
+    },
+    {
+      "id": "3",
+      "reason": "Review timeout",
+      "status": "5",
+      "clientWei": "0",
+      "providerWei": "9007199254740993",
+      "transactions": [
+        "0x0b2ceea3823e46f3a287d0e14cdd8a5be17c4a06304a4806c1217bf4ba8ef78e",
+        "0x50deeb640b1fab3c4ed4ea6ce5dd98647d41e22db88c89d3e8777ed49821de54",
+        "0xb81c6546c6e2bac8fbef496900dae4d1259d72b4d21ee042af5e11315ab929fc",
+        "0x8426e7bc852c3c181de2b297ae4f3e249a6a3283f448ed6761c2fc439c36cf4b",
+        "0x609be63a088246be3fd4aa21aad4575405ebe5f3c034febfffc0273b185e7568",
+        "0x0fd44c2818d80b30f60dabc9f288756282e5b1bfad1d82e910159f4a130ec317"
+      ]
+    },
+    {
+      "id": "4",
+      "reason": "Arbiter awarded client",
+      "status": "6",
+      "clientWei": "9007199254740993",
+      "providerWei": "0",
+      "transactions": [
+        "0xc143992a54fd53a7552a261669a08481ec9ae9b7a63d7a4b2f51751afa46e6a1",
+        "0xb016abdd2c7ed75ec7697b42f28c9a4e9f370d304987d385daeae6c7137dd50e",
+        "0x783e573c9ffec3788e3d3168a8001bdd519d71c8b55e0bdfd73c1a94d31d8431",
+        "0x80b5dbaa6d01ab11631e2b5c832abbcc5417845f8445ea3f84d135cb8a1dba6e",
+        "0xd43d622a83a83144916af3e7ef5c67db71e50ff148360169c748b7eadddae465",
+        "0xd9486abd7283a7c30081b575cb8f9a9d1324ab110f93e43931fb027769981da1",
+        "0x6d1cc2e5b015246291dd694216a4316128c44899d229dee3ba3e885bdedce944"
+      ]
+    },
+    {
+      "id": "5",
+      "reason": "Arbiter awarded provider",
+      "status": "5",
+      "clientWei": "0",
+      "providerWei": "9007199254740993",
+      "transactions": [
+        "0x4f71a5f7ff50da0b2898cb1f838a8179cdba076f0ff01febfbbdbf507ffeef21",
+        "0xd11f03139b721619d55f5adfba662ad484f2eb2c0038f1a4926edce1184fe88f",
+        "0xbd628740075c5e1cc430633cd9a1229c4a968d3eff64d9437dc4ad4a986cbeda",
+        "0xf3c0b742458459aa5eb1a5628d3ffa3d27026870a796dc973250644494755b08",
+        "0x0dbf83468153731ee9cb85334e32b57455a30d8d565074a4220852a94412d63e",
+        "0xdc469a8031418a2c17cac725c93660ce1e15715b5aa830d170389d04e6ed43e8",
+        "0x393c9935ea7c886ef72ff7333c3f6c669f4334f1381d5e78faba811cc65876a5"
+      ]
+    },
+    {
+      "id": "6",
+      "reason": "Dispute timeout",
+      "status": "8",
+      "clientWei": "4503599627370496",
+      "providerWei": "4503599627370497",
+      "transactions": [
+        "0xfe7e7b13421a9529f75ad8bbe56312bd36aef409a580e196479aa5bcde85c100",
+        "0x57c09eb18ae92f2d97ac35b3c68658e7df725c012fb906bc190258532183bd77",
+        "0xb75004b844a40b28e70b96ac57e1eb34010af4415166738f28332d4244c0a6f5",
+        "0x186a74902568b6b79e21df37e12cac26d168d17d03341d59d27c4b1f31ce39ed",
+        "0xc2cecf49b3575ac1d5dc55e638af530a9a150e17bd1da54c6ecb371e90dec220",
+        "0xe5b0e76f5e3f73a7a5eae81a05598ee75918f9f951f58ed1d6128e31a71f66a0",
+        "0x2187eff6444cdfbef9369f63a7732d86dc7f43c6af3c078e83ff6f484a1cca54",
+        "0xfad7516ac0418600dfa09f0d2cc877193a4b52431b8143d775267c7c4d4a1fc8"
+      ]
+    }
+  ],
+  "passed": 15
+}
