@@ -51,6 +51,8 @@ export function Activity({
       const delta = first - second || (a.index ?? 0n) - (b.index ?? 0n);
       return delta > 0n ? -1 : delta < 0n ? 1 : 0;
     });
+  if (records.length && !issue && !entries.length)
+    return <p className="loading" role="status">Loading activity…</p>;
   if (!entries.length)
     return issue ? <p role="status">{issue}</p> : (
       <Empty title="No activity yet">
@@ -68,7 +70,7 @@ export function Activity({
           <div className="event" key={a.id + ":" + txn.hash}>
             {overview && (
               <a href={link("details", a.id)}>
-                <span>#{String(a.id)}</span> {a.title}
+                <span>#{String(a.id)}</span> <bdi title={a.title}>{a.title}</bdi>
               </a>
             )}
             <Disclosure

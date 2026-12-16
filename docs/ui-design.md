@@ -2,7 +2,7 @@
 
 **Financial Precision is the approved foundation for the React application.** [Application screens](#application-screens) · [Role and state rules](#state-and-action-matrix) · [Prototype comparison](#before-and-after)
 
-The application simulates agreement activity with fictional accounts and test ETH. [Front-End](architecture.md#front-end) describes the implemented data flow and planned connection to the verified contract.
+Accord reads agreements from local Ganache. MetaMask authorizes the account and signs transactions. The browser checks document contents locally. [Front-End](architecture.md#front-end) describes the live integration and the separate development simulation.
 
 ## User Roles
 
@@ -24,9 +24,9 @@ The three primary destinations correspond to checking obligations, finding a rec
 
 | Destination | What a user can do |
 | --- | --- |
-| Overview | Trace 8.75 test ETH in custody to the three agreements with locks. Open the separate 0.84 test ETH withdrawal. Review five open decisions in deadline order or switch to Activity for confirmed events. |
+| Overview | Trace locked escrow across all assigned roles to the underlying agreements. Open personal claims separately. Review decisions in deadline order or switch to Activity for confirmed events. |
 | Agreements | Search by title, ID or address and combine status or balance with role. Each row identifies the agreement, role, amount, status, deadline and next action. Open a record for full participant addresses. Reset an empty search or look up a public ID outside the assigned list. |
-| Verify document | Select an agreement and compare its terms or delivery digest with a sample or a supplied test digest. Opening verification from a record selects its ID and document type. No signature is needed. |
+| Verify document | Select an agreement and compare a local copy of the terms or deliverable with its registered SHA-256 digest. Opening verification from a record selects its ID and document type. No signature is needed. |
 | New agreement | From Overview or Agreements, enter the public title, amount, UTC cutoff, participant addresses and terms file in one form. Review the exact amount and all immutable fields before confirming in MetaMask. |
 | Agreement details | Open a row to see the current role, amount, status, cutoff, eligible actions and consequences. Compare claimable and withdrawn funds by recipient. Expand the payment breakdown, participant addresses, digests and event metadata as needed. |
 | Wallet | The header opens the wallet summary with the address, network and wallet balance. Select the active account in MetaMask. |
@@ -35,9 +35,9 @@ The three primary destinations correspond to checking obligations, finding a rec
 
 The live application reads local Ganache and sends writes only after MetaMask approval. The development [simulation](#simulation-controls) remains available for fixture exploration.
 
-1. **Create and agree (R1).** Confirm both the provider and arbiter off-chain. Use a public title without sensitive information, three distinct nonzero wallets, an exact positive amount and a future delivery time. Select the agreed terms file. The browser computes SHA-256 locally and keeps the file on the device. Review the full addresses, UTC cutoff, wei amount and SHA-256 before registering. Creation costs gas. It does not deposit the payment. The provider should independently compare the terms before accepting.
+1. **Create and agree (R1).** Confirm the provider and arbiter off-chain. Share the terms file with the provider separately. Enter their addresses, a public title without sensitive information, an exact positive amount and a future delivery time. All three wallets, including the connected client, must be distinct and nonzero. Selecting the file computes SHA-256 locally. Accord neither stores nor sends the original. Review the addresses, UTC cutoff, wei amount and digest before registering. Creation costs gas. Funding follows acceptance. The provider selects the same file to check the digest before accepting.
 2. **Fund and register delivery (R2, R3).** The client checks the remaining work window and funds exactly once. The provider confirms the lock, exchanges the deliverable outside Accord and registers its digest. Submission starts a 48-hour review and closes the delivery refund route.
-3. **Check and decide (R3, R4).** A match between a locally computed SHA-256 digest and the registered digest supports byte correspondence under the security assumptions of SHA-256. It cannot establish authorship, quality, legal validity, availability or confidentiality. The [simulated comparison](evidence/application/verify-mobile.png) checks only the displayed values. On a mismatch, check the version and agreement with the sender. File selection and comparison do not pause a deadline. Approval makes the provider's claim available.
+3. **Check and decide (R3, R4).** A match supports byte correspondence under the security assumptions of SHA-256. It cannot establish authorship, quality, legal validity, availability or confidentiality. On a mismatch, check the agreement, document type and version with the sender. File selection and comparison do not pause a deadline. Approval makes the provider's claim available.
 4. **Resolve an exception (R5).** A client can dispute before the review cutoff. The arbiter has 72 hours from dispute inclusion to decide. If the decision window closes, a submitted transaction can split the deposit. Each recipient withdraws independently.
 5. **Collect (R4, R5).** Compare the outstanding claim with the two withdrawn shares. A closed agreement can still have a claim. Only a successful withdrawal pays the recipient. A failed withdrawal preserves the claim and may consume gas.
 
@@ -51,7 +51,9 @@ The confirmation dialog lists the amount in test ETH and wei, applicable address
 
 On load, check for MetaMask and existing account permissions without prompting. If missing, explain where to obtain MetaMask. Request access only from **Connect wallet**. Check chain, network and the current deployment before loading the workspace. A wrong network or missing deployment blocks writes. On account or network changes, clear previous data and pending prompts, discard stale responses, then verify and reload. Never ask for wallet secrets.
 
-Before a write, show the account, agreement, exact value, deadline, expected recipient and consequence as applicable. Validate inputs locally and re-read eligibility. These checks advise the user. The contract decides at block inclusion. During pending confirmation, show the hash and prevent resubmission. Rejection before sending has no receipt. For a revert, explain the known error and reload. For a missing receipt, keep the outcome unknown and reconcile before retrying. After success, refresh the record, claims, workspace, history and balance. See [Front-End](architecture.md#front-end) for the call mapping.
+Before a write, the review shows the account, agreement, exact value, deadline, recipient and consequence as applicable. The dialog distinguishes checks before signing, the MetaMask approval request and the wait for a mined receipt. A returned hash identifies the submission. Only a successful receipt with the expected Accord event establishes confirmation. Pending requests block duplicate submission and dismissal.
+
+Rejection before sending has no receipt. A mined revert preserves the previous state. If a response or receipt is missing, the outcome stays unknown. The wallet banner lets the user check a hash from MetaMask Activity before retrying. A confirmed allocation identifies who must withdraw. Withdrawal changes the recipient ledger and leaves the agreement status intact. See [Front-End](architecture.md#front-end) for the call mapping.
 
 ### State and action matrix
 
@@ -74,6 +76,22 @@ Show **Withdraw** only for a positive claim on that ID. Omit unavailable writes 
 ## UI Mockups / Screenshots / Drawings
 
 ### Application screens
+
+On 16 December 2026, Chromium captured the following screens using a test provider and a disposable Ganache deployment. The records were created for visual checks with test ETH. **Customer reporting portal is #2 in these captures.** The author's [manual MetaMask acceptance](testing-plan.md#metamask-extension-acceptance) used #1 on a different deployment. The phone images show full pages at a 390 × 844 viewport.
+
+| Screen | What to inspect |
+| --- | --- |
+| [Overview](evidence/application/refined/overview.png) · [Agreements](evidence/application/refined/register.png) | Four locks total 8.76 test ETH. The wallet can withdraw 0.84. Its own balance is available separately in Wallet. The register aligns payments and names the next action. |
+| [New agreement](evidence/application/refined/new-agreement.png) · [Financial review](evidence/application/refined/review.png) | The client checks the exact value, recipients, UTC deadline and terms digest before signing. Creation leaves escrow unfunded. |
+| [Submitted](evidence/application/refined/submitted.png) · [Mobile decision](evidence/application/refined/agreement-mobile.png) | The role, lock and review deadline precede the actions. Payment allocation separates available and withdrawn amounts for each recipient. |
+| [Arbitration](evidence/application/refined/dispute.png) · [Confirmed approval](evidence/application/refined/confirmed.png) | The designated arbiter can award the lock to either party. On the separate approval route the provider receives a claim and still needs to withdraw. |
+| [Match](evidence/application/refined/document-match.png) · [Mismatch](evidence/application/refined/document-mismatch.png) · [Mobile verification](evidence/application/refined/verification-mobile.png) | Two 197-byte files differ by one byte. The verdict appears beside an icon and a short explanation. A disclosure exposes both exact digests. |
+
+The original register could split long amounts and gave the same emphasis to every row action. Tabular figures, extra room for precise amounts and quieter links for read-only visits make the actionable rows easier to find. Long titles wrap to two lines in lists and remain complete in details and confirmation. The lifecycle shows only recorded transitions. It omits future steps and keeps withdrawals in Activity.
+
+The file control identifies the selected name and byte count, reports hashing or read errors and allows replacement. Changing the agreement or document type clears the comparison while keeping focus on the selector. An absent delivery digest has its own message. [Interaction and accessibility checks](testing-plan.md#interface-and-accessibility-verification)
+
+### Earlier Ganache captures
 
 Chromium rendered the live Ganache application on 15 December 2026 with an RPC-backed test provider. Browser actions created the agreements and mined each transaction on the disposable chain. The project author separately verified the wallet flow through the MetaMask extension on 16 December 2026. The manual screenshots remain with the author. [Manual acceptance](testing-plan.md#metamask-extension-acceptance) · [Browser verification](testing-plan.md#live-browser-verification)
 
@@ -140,8 +158,8 @@ The [Accord mark](../design/assets/accord.svg) uses two equal, opposing shapes s
 | Layout | 1100 px maximum for records and 640 px for forms. The two-column structure keeps decisions near payment allocation and documents near participant addresses. |
 | Responsive behavior | At 880 px and below the navigation takes its own line and rows become stacked records. Detail columns merge at 700 px. The payment and UTC input stack at 420 px. |
 | Interaction | Keyboard focus has a 2 px blue outline. Native disclosure controls expose complete values and Copy reports success or a manual fallback. Forms focus the first invalid field. Dialogs restore focus on dismissal. Announce verification and transaction outcomes. |
-| Motion | 150 ms transitions give feedback on navigation, press and disclosure. Dialogs enter over 170 ms. Reduced motion disables CSS transitions and animations. Amounts update without interpolation. |
+| Motion | CSS uses 140 ms for button feedback and dismissal, 190 ms for navigation, disclosures and dialog entry, and 260 ms for status colors and result icons. Values update immediately without interpolation. Reduced motion removes animation and keeps progress text visible. |
 
 For classroom projection, show one record at a time and enlarge the decision or payment area when needed. Reuse the local typeface and vector mark for offline diagrams. Keep locked, claimable and withdrawn funds distinct in any future lifecycle explanation. The 15-minute slot reserves 12 minutes for presentation and 3 for questions. Presentation production remains pending.
 
-[Application styles](../frontend/src/styles/) · [Visual references and licenses](references.md#interface-references) · [Browser checks and limitations](testing-plan.md#frontend-application)
+[Application styles](../frontend/src/styles/) · [Visual references and licenses](references.md#interface-references) · [Browser checks and limitations](testing-plan.md#interface-and-accessibility-verification)

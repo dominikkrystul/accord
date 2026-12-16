@@ -47,6 +47,8 @@ For [manual MetaMask acceptance](docs/testing-plan.md#metamask-extension-accepta
 
 ### Four-minute demonstration
 
+Share the terms with the provider and the deliverable with the client outside Accord. Each party selects its own copy locally. Accord registers only the SHA-256 digest of each file on-chain.
+
 1. As the client, create **Lakeside weekly sales summary** with the provider and arbiter addresses, `0.01` test ETH and a future UTC delivery deadline. Choose the [terms file](docs/evidence/demo-documents/service-terms.txt), review the digest and confirm in MetaMask.
 2. Select the provider in MetaMask. Open the agreement, choose the same terms file and accept. Switch to the client and fund the exact amount.
 3. Switch to the provider and submit the [sales summary](docs/evidence/demo-documents/sales-summary.txt). As the client, verify it, then select the [modified file](docs/evidence/demo-documents/sales-summary-modified.txt) to show a mismatch.

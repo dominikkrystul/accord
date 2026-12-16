@@ -7,7 +7,7 @@ import { Agreements, Lookup, Overview } from "./pages/Agreements";
 import { Details } from "./pages/Details";
 import { Create } from "./pages/Create";
 import { agreementId } from "./utils/agreements";
-import { CopyValue } from "./components/common";
+import { CopyValue, Empty, Heading } from "./components/common";
 import { Verify } from "./pages/Verify";
 
 const nav = [
@@ -21,7 +21,7 @@ function Pages({
   adapter,
   route,
 }: {
-  workspace: Workspace;
+  workspace: Workspace & { transaction?: Transaction };
   adapter: AccordAdapter;
   route: ReturnType<typeof useRoute>;
 }) {
@@ -33,7 +33,7 @@ function Pages({
   const target = agreementId(id);
   const waiting = !simulation && target !== undefined && !record && workspace.target !== target;
   const lookup = <Lookup workspace={workspace} missing live={!simulation} />;
-  const loading = <p role="status">Loading agreement #{String(target)}…</p>;
+  const loading = <p className="loading" role="status">Loading agreement #{String(target)}…</p>;
   function review(write: Write, record?: AgreementRecord) {
     setRequest({ write, record });
   }
@@ -65,13 +65,23 @@ function Pages({
           waiting ? loading : lookup
         );
       case "verify": {
+        if (id === null && !workspace.records.length) {
+          return (
+            <div className="narrow">
+              <Heading>Verify document</Heading>
+              <Empty title="No agreements for this wallet">
+                <p>Look up a public agreement or switch to a wallet assigned to it.</p>
+                <Lookup workspace={workspace} live={!simulation} />
+              </Empty>
+            </div>
+          );
+        }
         const selected =
           id === null
             ? (workspace.records.find((a) => a.status === "Submitted") ?? workspace.records[0])
             : record;
         return selected ? (
           <Verify
-            key={String(selected.id) + (delivery ? selected.deliverableHash : selected.termsHash)}
             record={selected}
             workspace={workspace}
             delivery={delivery}
@@ -98,6 +108,7 @@ function Pages({
           {...request}
           account={workspace.account}
           adapter={adapter}
+          walletPending={workspace.transaction?.state === "pending"}
           close={() => setRequest(undefined)}
         />
       )}
@@ -112,7 +123,7 @@ function SavedTransaction({ adapter, transaction }: { adapter: AccordAdapter; tr
     <aside className="connection-banner" aria-label="Wallet request">
       <p role="status">
         {transaction.state === "pending"
-          ? (transaction.hash ? "Waiting for the Ganache receipt." : "Waiting for MetaMask approval.")
+          ? (transaction.hash ? "Transaction submitted. Waiting for confirmation…" : "Waiting for MetaMask approval…")
           : transaction.detail ?? "The previous transaction outcome is unknown."}
       </p>
       {transaction.hash && <CopyValue value={transaction.hash} label="saved transaction hash" />}
@@ -124,7 +135,7 @@ function SavedTransaction({ adapter, transaction }: { adapter: AccordAdapter; tr
             const input = new FormData(event.currentTarget).get("hash");
             setIssue(await adapter.reconcile?.(String(input ?? "")));
           }}>
-            <label>Transaction hash <input name="hash" maxLength={66} spellCheck={false} /></label>
+            <label>Transaction hash <input name="hash" maxLength={66} spellCheck={false} autoComplete="off" /></label>
             <button className="secondary">Check receipt</button>
             {issue && <p role="status">{issue}</p>}
           </form>
@@ -164,7 +175,7 @@ export function App({ adapter }: { adapter: AccordAdapter }) {
               </a>
             ))}
           </nav>
-          <WalletControl adapter={adapter} wallet={wallet} />
+          <WalletControl key={wallet.state} adapter={adapter} wallet={wallet} />
         </div>
       </header>
       <main id="main" tabIndex={-1}>

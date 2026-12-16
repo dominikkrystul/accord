@@ -1,17 +1,17 @@
 import { useState } from "react";
 import type { AccordAdapter, Address, Connection, Wallet } from "../types/accord";
-import { date, money, short } from "../utils/agreements";
-import { CopyValue, Dialog, Icon } from "./common";
+import { date, short } from "../utils/agreements";
+import { Amount, CopyValue, Dialog, Icon } from "./common";
 
 const states = {
   connected: ["Connected", ""],
   loading: ["Loading agreements…", "Checking the network and the selected account…"],
-  disconnected: ["Wallet disconnected", "Connect an account to see its agreements and balances."],
+  disconnected: ["Wallet disconnected", "Connect a disposable MetaMask account to view agreements and balances. Connecting only requests account access."],
   missing: [
     "Wallet unavailable",
-    "Open this local application in a browser with MetaMask installed.",
+    "Install or enable the MetaMask extension in this browser, then retry with a disposable test wallet.",
   ],
-  wrongNetwork: ["Wrong network", "Choose the local Ganache network (chain 1337) before continuing."],
+  wrongNetwork: ["Wrong network", "Switch MetaMask to local Ganache (chain 1337) to view agreements. Use test ETH only."],
   deploymentError: ["Accord deployment unavailable", "Verify the local contract deployment and configuration."],
   networkError: [
     "Network unavailable",
@@ -25,14 +25,9 @@ export function WalletControl({ adapter, wallet }: { adapter: AccordAdapter; wal
   const connected = wallet.state === "connected";
   const [account, chooseAccount] = useState<Address | undefined>();
   const [state, chooseState] = useState<Connection>("connected");
-  const label = connected
-    ? short(wallet.account)
-    : wallet.state === "disconnected"
-      ? "Connect wallet"
-      : "Wallet";
-  const network = connected ? "Test ETH" : states[wallet.state][0].replace("Wallet ", "");
+  const label = connected ? short(wallet.account) : "Wallet";
+  const network = connected ? "Test ETH" : states[wallet.state][0];
   function show() {
-    if (!sim && wallet.state === "disconnected") return adapter.connect();
     chooseState(wallet.state);
     chooseAccount(sim?.account);
     setOpen(true);
@@ -49,15 +44,17 @@ export function WalletControl({ adapter, wallet }: { adapter: AccordAdapter; wal
   }
   return (
     <div className="account">
-      <span className="network" title={sim ? "Simulated Ganache · Chain 1337 · Test ETH" : network}>
-        {sim ? "Simulation" : "Local Ganache"}
-        <span> · {network}</span>
+      <span className={"network" + (connected && !sim ? " connected" : "")}>
+        {sim ? "Simulation" : connected ? "Local Ganache" : "Test network only"}
+        {(connected || sim) && <span> · {network}</span>}
       </span>
-      <button className="secondary wallet" onClick={show} aria-label={"Wallet settings, " + label}>
-        <Icon name="wallet" />
-        {label}
-        <Icon name="chevron-down" size={14} />
-      </button>
+      {(connected || sim) && (
+        <button className="secondary wallet" onClick={show} aria-label={"Wallet settings, " + label} aria-haspopup="dialog">
+          <Icon name="wallet" />
+          <span translate="no">{label}</span>
+          <Icon name="chevron-down" size={14} />
+        </button>
+      )}
       {open && (
         <Dialog title={sim ? "Simulation settings" : "Wallet"} onClose={() => setOpen(false)}>
           {sim && (
@@ -68,20 +65,19 @@ export function WalletControl({ adapter, wallet }: { adapter: AccordAdapter; wal
           )}
           {connected && (
             <div className="wallet-info">
-              <strong>Current address</strong>
+              {wallet.balance !== undefined && (
+                <div className="review-head">
+                  <strong>Wallet balance in test ETH</strong>
+                  <Amount value={wallet.balance} />
+                </div>
+              )}
+              <strong>Connected account</strong>
               <CopyValue value={wallet.account} label="wallet address" />
               <p>
                 {sim ? "Simulated Ganache" : "Ganache"} · Chain {String(wallet.chainId)}
               </p>
-              {wallet.balance !== undefined && <p><strong>{money(wallet.balance)} test ETH</strong> in this wallet</p>}
-              {!sim && <p>Use MetaMask to select a different account.</p>}
+              {!sim && <p>Switch accounts in MetaMask to see another wallet’s agreements.</p>}
             </div>
-          )}
-          {!connected && !sim && (
-            <>
-              <p>{wallet.detail ?? states[wallet.state][1]}</p>
-              {wallet.state === "wrongNetwork" && <button className="primary" onClick={adapter.switchNetwork}>Switch to local Ganache</button>}
-            </>
           )}
           {sim && (
             <>
@@ -144,6 +140,9 @@ export function ConnectionNotice({ adapter, wallet }: { adapter: AccordAdapter; 
   const [title, copy] = states[state];
   return (
     <div className="narrow unavailable" role="status">
+      {state !== "loading" && (
+        <Icon name={state === "wrongNetwork" || state === "networkError" ? "world" : state === "deploymentError" ? "alert-circle" : "wallet"} size={28} />
+      )}
       <h1>{title}</h1>
       <p>{detail ?? copy}</p>
       {state === "loading" ? (
@@ -157,7 +156,7 @@ export function ConnectionNotice({ adapter, wallet }: { adapter: AccordAdapter; 
           {state === "wrongNetwork" && adapter.switchNetwork && (
             <button className="primary" onClick={adapter.switchNetwork}>Switch to local Ganache</button>
           )}
-          <button className="secondary" onClick={state === "disconnected" ? adapter.connect : adapter.retry ?? adapter.connect}>
+          <button className={state === "wrongNetwork" ? "secondary" : "primary"} onClick={state === "disconnected" ? adapter.connect : adapter.retry ?? adapter.connect}>
             {state === "disconnected" ? "Connect wallet" : adapter.simulation ? "Restore simulation" : "Retry"}
           </button>
         </div>

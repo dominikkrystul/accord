@@ -76,6 +76,8 @@ The approved [Financial Precision prototype](ui-design.md#approved-prototype) an
 | Mudfish Forums, [How to check refund status on stripe](https://forums.mudfish.net/t/how-to-check-refund-status-on-stripe/67035), seller screenshot in reply 7 | The supplied [direct PNG](https://forums.mudfish.net/uploads/default/original/2X/5/5c8b0e2861f5fe12101d6d49f03dd01cf518b5a1c.png) returned HTTP 404. The embedded screenshot in the thread was visible. Its payment timeline distinguishes initiation, success and refund. Accord distinguishes agreement settlement from later recipient withdrawals. |
 | Vercel, [Geist Design System](https://vercel.com/geist/introduction) | The component examples use consistent control proportions, quiet borders and clear grouping. Accord applies these principles with Public Sans and native controls. |
 
+On 2026-12-16, a second visual review in Chromium compared the running Accord screens with the two Linear articles, Mercury's banking page, dashboard demo and Transactions article, Stripe's Payments and Dashboard search pages, and the Geist introduction. Stripe served localized German content. Linear's navigation and Mercury's transaction filters informed the active tab and filter treatments. Stripe's payment examples informed the placement of the amount and outcome in transaction dialogs. The [Geist Input](https://vercel.com/geist/input) examples and the opened [Geist Modal](https://vercel.com/geist/modal) informed field spacing, dialog grouping and focus feedback. All application imagery remains local to Accord.
+
 ### Earlier design research
 
 Two supplied images were inspected on 2026-12-15 for the refinement. Their original publication URLs and product versions are unknown. The files served as visual references only.

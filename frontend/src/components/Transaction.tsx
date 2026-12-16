@@ -1,12 +1,12 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { AccordAdapter, Address, AgreementRecord, Transaction, Write } from "../types/accord";
 import { actionNames, allocation, claim, cutoff, date, money, roleOf } from "../utils/agreements";
 import { link, navigate } from "../hooks/navigation";
-import { Amount, CopyValue, Dialog, Icon } from "./common";
+import { Amount, CopyValue, Dialog, Disclosure, Icon } from "./common";
 
 const consequence = {
   createAgreement:
-    "The title, participants, payment, deadline and digest become public and fixed. Creation deposits no funds.",
+    "The title, participants, payment, deadline and digest become public and permanent.",
   acceptAgreement: "You accept the terms identified by this digest. The client may now fund or cancel.",
   cancelAgreement: "Cancellation is permanent. Nothing has been deposited.",
   fundAgreement: "The exact payment enters escrow. You cannot cancel after funding.",
@@ -19,7 +19,7 @@ const consequence = {
   resolveDispute: "Your award is final. The selected recipient must withdraw the claim separately.",
   claimDeliveryRefund: "The full refund becomes claimable by the client.",
   claimReviewTimeout: "The full payment becomes claimable by the provider.",
-  settleExpiredDispute: "The client gets half rounded down in wei. The provider gets the remainder.",
+  settleExpiredDispute: "The client gets half the locked wei, rounded down. The provider gets the remainder. Each withdraws separately.",
   withdraw: "The entire claim goes to your own wallet. The final agreement status stays unchanged.",
 };
 
@@ -48,6 +48,7 @@ function Review({ account, record, write }: Props) {
           {write.method === "withdraw" ? "Your claim" : "Agreed payment"} · {String(amount)} wei
         </small>
       </div>
+      {write.method === "createAgreement" && <p><strong>No funds move into escrow. Fund it after acceptance.</strong></p>}
       <p>{consequence[write.method]}</p>
       <dl className="review-data">
         <dt>{write.method === "withdraw" ? "Recipient" : "Your wallet"}</dt>
@@ -58,6 +59,12 @@ function Review({ account, record, write }: Props) {
           <>
             <dt>{due.name} deadline</dt>
             <dd>{date(due.at)} UTC</dd>
+          </>
+        )}
+        {write.method === "raiseDispute" && (
+          <>
+            <dt>Arbiter</dt>
+            <dd><code>{terms.arbiter}</code></dd>
           </>
         )}
         {(write.method === "createAgreement" || write.method === "fundAgreement") && (
@@ -93,6 +100,7 @@ function Review({ account, record, write }: Props) {
                 <dt>{role === "client" ? "Client" : "Provider"} claim</dt>
                 <dd>
                   <strong>{money(share)} ETH</strong>
+                  {write.method === "settleExpiredDispute" && <small> ({String(share)} wei)</small>}
                   <code>{record![role]}</code>
                 </dd>
               </div>
@@ -109,9 +117,11 @@ function Review({ account, record, write }: Props) {
 }
 
 const messages = {
-  pending: ["Transaction pending…", "Ganache has received the transaction. Waiting for the mined receipt."],
-  unknown: ["Transaction outcome unknown", "Check MetaMask Activity. Accord will keep checking the original request before allowing another."],
-  confirmed: ["Transaction confirmed", "The agreement and its payment record have been updated."],
+  checking: ["Checking transaction…", "Checking the wallet, agreement and gas estimate before requesting approval."],
+  approval: ["Awaiting MetaMask approval…", "Review the request in MetaMask. Blockchain confirmation follows approval."],
+  pending: ["Transaction submitted", "Waiting for Ganache to confirm the transaction…"],
+  unknown: ["Transaction outcome unknown", "Accord has no matching receipt yet."],
+  confirmed: ["Transaction confirmed", "Ganache confirmed the agreement change."],
   rejected: ["Request rejected", "Nothing was sent. You can review the action again."],
   reverted: [
     "Transaction reverted",
@@ -123,12 +133,37 @@ const messages = {
   ],
 };
 
-export function TransactionDialog(props: Props) {
+function confirmation(write: Write, createdId?: bigint) {
+  switch (write.method) {
+    case "createAgreement":
+      return createdId ? "Agreement #" + createdId + " was created. No escrow has been deposited." : undefined;
+    case "acceptAgreement": return "Terms accepted. The client can now fund escrow or cancel.";
+    case "fundAgreement": return money(write.value) + " ETH is now locked in escrow.";
+    case "submitDeliverable": return "Delivery registered. The 48-hour review period has started.";
+    case "raiseDispute": return "Dispute opened. Escrow remains locked during the 72-hour decision period.";
+    case "cancelAgreement": return "Agreement cancelled before funding.";
+    case "withdraw": return "Funds withdrawn to your wallet. The agreement status is unchanged.";
+    case "settleExpiredDispute": return "Escrow split. Each recipient can withdraw their allocated share.";
+    case "resolveDispute":
+      return write.outcome === 0
+        ? "Refund available for the client to withdraw."
+        : "Payment available for the provider to withdraw.";
+    case "claimDeliveryRefund": return "Refund available for the client to withdraw.";
+    case "claimReviewTimeout":
+    case "approveDeliverable": return "Payment available for the provider to withdraw.";
+  }
+}
+
+export function TransactionDialog(props: Props & { walletPending: boolean }) {
   const { adapter, account, write, close } = props;
   const sim = adapter.simulation;
   const [tx, setTx] = useState<Transaction>();
   const [outcome, setOutcome] = useState<"confirmed" | "rejected" | "reverted" | "failed">("confirmed");
   const submitted = useRef(false);
+  const feedback = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    feedback.current?.focus();
+  }, [tx?.state]);
   const title =
     write.method === "createAgreement"
       ? "Review agreement"
@@ -149,8 +184,14 @@ export function TransactionDialog(props: Props) {
       setTx({ state: "failed" });
     }
   }
-  const created =
-    tx?.state === "confirmed" ? tx.receipt.events.find((e) => e.name === "AgreementCreated") : undefined;
+  const created = tx?.state === "confirmed" && write.method === "createAgreement"
+    ? tx.receipt.events.find((e) => e.name === "AgreementCreated") : undefined;
+  const stage = tx?.state === "pending" && !tx.hash && !sim
+    ? props.walletPending ? "approval" : "checking"
+    : tx?.state;
+  const detail = tx?.state === "confirmed"
+    ? confirmation(write, created?.id)
+    : tx && "detail" in tx ? tx.detail : undefined;
   function finish() {
     close();
     if (created) navigate(link("details", created.id));
@@ -158,10 +199,10 @@ export function TransactionDialog(props: Props) {
   return (
     <Dialog title={title} onClose={finish} busy={tx?.state === "pending"}>
       {sim && <div className="simulation-note">Simulation · No signing, gas or real transfers</div>}
-      <div role="status" aria-live="polite">
-        {tx && (
-          <div className="feedback">
-            <h3 className={tx.state === "confirmed" ? "good" : tx.state === "pending" ? "" : "error"}>
+      <div role="status" aria-atomic="true">
+        {tx && stage && (
+          <div className="feedback" data-state={stage}>
+            <h3 ref={feedback} tabIndex={-1} className={tx.state === "confirmed" ? "good" : tx.state === "pending" ? "" : "error"}>
               <Icon
                 name={
                   tx.state === "confirmed"
@@ -172,29 +213,25 @@ export function TransactionDialog(props: Props) {
                 }
                 size={20}
               />
-              {tx.state === "pending" && !tx.hash && !sim ? "Awaiting MetaMask confirmation…" : messages[tx.state][0]}
+              {messages[stage][0]}
             </h3>
-            <p>
-              {created
-                ? "Agreement #" + created.id + " was created. No escrow has been deposited."
-                : tx.state === "pending" && !tx.hash && !sim
-                  ? "Review the transaction in MetaMask and confirm or reject it."
-                  : ("detail" in tx && tx.detail) || messages[tx.state][1]}
-            </p>
-            {tx.state === "pending" && <progress aria-label="Awaiting transaction confirmation" />}
+            <p>{detail || messages[stage][1]}</p>
+            {tx.state === "unknown" && <p>Check MetaMask Activity before retrying. A matching receipt is required.</p>}
+            {tx.state === "pending" && <progress key={stage} aria-label={messages[stage][0]} />}
             {tx.state === "confirmed" ? (
-              <CopyValue value={tx.receipt.hash} label="transaction hash" />
+              <Disclosure title="Transaction hash">
+                <CopyValue value={tx.receipt.hash} label="transaction hash" />
+              </Disclosure>
             ) : tx.hash ? (
               <CopyValue value={tx.hash} label="transaction hash" />
             ) : null}
-
           </div>
         )}
       </div>
       {!tx && (
         <>
           <Review {...props} />
-          {!sim && <p className="fine-print">MetaMask shows estimated gas and asks you to sign. Gas is paid in test ETH.</p>}
+          {!sim && <p className="fine-print">Review the gas fee in test ETH and sign in MetaMask.</p>}
           {sim && (
             <label className="outcome">
               Simulation outcome

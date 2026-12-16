@@ -126,7 +126,7 @@ All 21 custom errors have empty argument lists. Decode the first four bytes usin
 | Browser files | The [file picker](../frontend/src/components/DocumentPicker.tsx) reads selected bytes in place, tracks selection replacement and passes the SHA-256 value into the UI. Only digests reach contract writes. |
 | Development fixtures | The [simulator](../frontend/src/blockchain/simulation.ts) and fixture ledger remain available for isolated development checks. |
 
-### Proposed connection and refresh
+### Connection and refresh
 
 Discover MetaMask using EIP-6963 or the injected MetaMask provider and inspect existing permissions without prompting. Use a user-initiated MetaMask account request for **Connect wallet**. Before enabling the workspace, verify Ganache and the deployed runtime as specified in the [integration contract](#frontend-integration-contract). Read wallet balance and bounded contract data over fixed loopback HTTP. On account and chain changes, discard earlier responses and rebuild the workspace. There is no server-side account list, party directory, document store or notification feed. The project author exercised account authorization, network switching and all six writes in the approval-and-withdrawal flow on persistent Ganache. The linked record uses local RPC to confirm the active deployment, receipt-based fees and final ledger. [Manual acceptance record](evidence/metamask-acceptance.json)
 
@@ -151,9 +151,9 @@ Accord rechecks the selected account, deployment, roles and deadlines and estima
 
 ### Reading the financial displays
 
-Use deduplicated IDs assigned to the selected address, including arbiter assignments. Five sample agreements are nonterminal. Only three have locks. The overview’s 8.75 test ETH sums 4.30 in delivery (#125), 3.20 in review (#126) and 1.25 in dispute (#124) from the equivalent of `getEscrow(id).locked`. The value expresses custody across assignments. The connected wallet cannot spend those locks directly. The overview links to the contributing agreements through a balance filter. The agreed amount in a row can belong to an unfunded agreement. Only its current lock contributes to the total.
+Accord sums `getEscrow(id).locked` once per agreement assigned to the selected address, including arbiter assignments. In the [disposable Ganache example](evidence/application/refined/overview.png), #3 and #8 are funded, #2 is under review and #5 is disputed. Their locks total 4.30 + 3.20 + 0.01 + 1.25 = 8.76 test ETH. Unfunded agreements contribute zero regardless of the agreed price. The wallet cannot spend these locks directly. A balance filter opens the contributing agreements.
 
-**Available to withdraw** sums only the selected wallet's `getRecipientBalance(id, account).claimable` across its agreements, including closed records. In this example #123 contributes 0.84 test ETH. Each withdrawal is per ID. The 0.56 withdrawn by each party on #120 contributes zero. The live wallet summary shows the selected address’s test-ETH balance separately. The overview lists personal withdrawals and contract-wide outstanding liabilities with their own labels.
+**Available to withdraw** sums only the selected wallet's `getRecipientBalance(id, account).claimable`, including closed records. In the [same register](evidence/application/refined/register.png), #1 contributes 0.84 test ETH and #7 has already been paid. Each withdrawal is per ID. In this example there are no other claims, so contract liabilities are 8.76 + 0.84 = 9.60 test ETH. In general, liabilities also include amounts owed to other wallets. The wallet summary shows the selected address's own balance separately.
 
 The overview orders nonterminal records with available actions by their applicable cutoff. Outstanding withdrawals remain accessible independently of that queue. The Activity view and each agreement’s history share one event list, filtered by agreement ID on the detail screen.
 

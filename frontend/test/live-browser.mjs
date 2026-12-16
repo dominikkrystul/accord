@@ -136,7 +136,7 @@ async function setWallet(address, event = "accountsChanged") {
   await wait(page.getByRole("button", { name: new RegExp(address.slice(0, 6) + ".*" + address.slice(-4)) }));
 }
 async function chooseFile(path) {
-  await page.getByLabel("Choose local file").setInputFiles(path);
+  await page.getByLabel(/^(Choose|Replace) file$/).setInputFiles(path);
   await page.getByText("Computing SHA-256…").waitFor({ state: "hidden" });
 }
 async function screenshot(name, mobile = false) {
@@ -158,7 +158,7 @@ async function fillNewAgreement(label, hours = 2) {
   await page.getByLabel("Payment (test ETH)").fill("0.009007199254740993");
   const now = Number(BigInt((await rpc("eth_getBlockByNumber", ["latest", false])).timestamp));
   await page.getByLabel("Delivery deadline (UTC)").fill(new Date((now + hours * 3600) * 1000).toISOString().slice(0, 16));
-  await page.getByLabel("Provider wallet").fill(provider);
+  await page.getByLabel("Service provider wallet").fill(provider);
   await page.getByLabel("Arbiter wallet").fill(arbiter);
   await chooseFile(terms);
 }
@@ -232,6 +232,26 @@ try {
     await wait(get(page, "No agreements yet"));
     assert.equal(submitCalls, 0);
     await screenshot("empty-desktop");
+    const wallet = page.locator(".wallet");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await wallet.focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog");
+    await wait(dialog);
+    assert.equal(await dialog.evaluate(node => getComputedStyle(node).animationName), "none");
+    assert.equal(await dialog.evaluate(node => getComputedStyle(node, "::backdrop").animationName), "none");
+    for (const key of ["Shift+Tab", "Tab", "Tab", "Tab"]) {
+      await page.keyboard.press(key);
+      assert.ok(await dialog.evaluate(node => node.contains(document.activeElement)));
+    }
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "detached" });
+    assert.ok(await wallet.evaluate(node => node === document.activeElement));
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await navigate("verify");
+    await wait(get(page, "No agreements for this wallet"));
+    await navigate();
+    await wait(get(page, "Overview"));
   });
   await check("Wrong network, stale deployment, and unavailable RPC", async () => {
     chain = "0x1";
@@ -275,11 +295,26 @@ try {
     await screenshot("details-desktop");
     await navigate("verify", approved, "&type=delivery");
     await chooseFile(delivery);
-    await wait(page.getByText("Digests match", { exact: true }));
+    await wait(page.getByText("Document matches", { exact: true }));
+    const comparison = page.locator(".comparison");
+    const disclosure = comparison.locator("summary");
+    await disclosure.focus();
+    await page.keyboard.press("Enter");
+    await wait(comparison.locator("code").first());
+    assert.deepEqual(await comparison.locator("code").allTextContents(), [await digest(delivery), await digest(delivery)]);
+    await page.keyboard.press("Enter");
     await screenshot("verify-desktop");
     await screenshot("verify-mobile", true);
     await chooseFile(modified);
-    await wait(page.getByText("Digests differ", { exact: true }));
+    await wait(page.getByText("Document does not match", { exact: true }));
+    await screenshot("verify-mismatch");
+    await disclosure.click();
+    await wait(comparison.locator("code").first());
+    assert.deepEqual(await comparison.locator("code").allTextContents(), [await digest(delivery), await digest(modified)]);
+    await page.getByLabel("Document type").focus();
+    await page.getByLabel("Document type").selectOption("terms");
+    assert.equal(await page.locator(".result, .file-summary strong").count(), 0);
+    assert.equal(await page.locator("select[name=documentType]").evaluate(el => el === document.activeElement), true);
     await navigate("details", approved);
     await transact("Approve delivery");
     await confirmRoute(approved, 5n, 0n, payment, "Client approval");
@@ -345,7 +380,10 @@ try {
     const dialog = page.getByRole("dialog");
     const callsBefore = submitCalls;
     await dialog.getByRole("button", { name: "Confirm transaction", exact: true }).dblclick();
-    await wait(dialog.getByRole("heading", { name: "Awaiting MetaMask confirmation…" }));
+    await wait(dialog.getByRole("heading", { name: "Awaiting MetaMask approval…" }));
+    await page.keyboard.press("Escape");
+    assert.ok(await dialog.isVisible());
+    assert.equal(await get(dialog, "Transaction confirmed").count(), 0);
     for (let i = 0; !approvalEnds && i < 30; i++) await new Promise((resolve) => setTimeout(resolve, 100));
     assert.equal(submitCalls, callsBefore + 1);
     approvalEnds();
@@ -371,7 +409,10 @@ try {
     };
     await page.route(rpcUrl + "/", handler);
     response = "hideReceipt";
-    await transact("Cancel agreement", "Done", "Transaction outcome unknown");
+    const delayed = transact("Cancel agreement", "Done", "Transaction outcome unknown");
+    await wait(get(page, "Transaction submitted"));
+    assert.equal(await get(page, "Transaction confirmed").count(), 0);
+    await delayed;
     assert.ok(hiddenHash);
     assert.equal((await accord.methods.getAgreement(id).call()).status, 7n);
     await navigate("create");

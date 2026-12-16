@@ -29,16 +29,29 @@ export function DocumentPicker({
   useEffect(() => () => selection.clear(), [selection]);
   const examples = simulation?.examples(record, delivery);
   const issue = value?.error || (!value?.busy && error);
+  const fileAction = value && !simulation ? "Replace file" : "Choose file";
   return (
-    <div className="picker">
+    <div className={"picker" + (simulation ? " simulated" : "")}>
       <div className="picker-options">
+        {!simulation && (
+          <div className="file-summary">
+            <Icon name={value ? "file-text" : "files"} size={21} />
+            <div>
+              {value && <strong key={value.name}><bdi>{value.name}</bdi></strong>}
+              <small id={id + "-help"}>
+                {value ? value.size.toLocaleString("en-GB") + (value.size === 1 ? " byte" : " bytes") : "Up to 16 MiB"}
+                {" · "}SHA-256 runs locally. Files stay on this device.
+              </small>
+            </div>
+          </div>
+        )}
         <label className="file-button secondary">
-          <Icon name="file-text" />
-          Choose file
+          {simulation && <Icon name="file-text" />}
+          {fileAction}
           <input
             type="file"
             name="file"
-            aria-label="Choose local file"
+            aria-label={fileAction}
             ref={input}
             aria-invalid={!!issue}
             aria-describedby={id + "-help " + id + "-issue"}
@@ -72,35 +85,37 @@ export function DocumentPicker({
             </select>
           </>
         )}
+        {value && (
+          <button
+            type="button"
+            aria-label="Remove document"
+            className="icon-button"
+            onClick={() => {
+              if (input.current) input.current.value = "";
+              selection.clear();
+              onChange(undefined);
+              input.current?.focus();
+            }}
+          >
+            <Icon name="x" />
+          </button>
+        )}
       </div>
-      <small id={id + "-help"}>
-        {value?.sample
-          ? "Simulated digest. No file was read or uploaded."
-          : simulation
-            ? "Use a sample or supply a test digest for a local file. No hashing or upload."
-            : "SHA-256 runs on this device. Files stay here. Limit 16 MiB."}
-      </small>
+      {simulation && (
+        <small id={id + "-help"}>
+          {value?.sample
+            ? "Simulated digest. No file was read or uploaded."
+            : "Use a sample or supply a test digest for a local file. No hashing or upload."}
+        </small>
+      )}
+      <div role="status">{value?.busy && <p className="loading">Computing SHA-256…</p>}</div>
       {value && (
         <>
-          <div className="file-info">
-            <span>
-              <bdi>{value.name}</bdi> · {value.size.toLocaleString("en-GB")} bytes
-            </span>
-            <button
-              type="button"
-              aria-label="Remove document"
-              className="icon-button"
-              onClick={() => {
-                if (input.current) input.current.value = "";
-                selection.clear();
-                onChange(undefined);
-                input.current?.focus();
-              }}
-            >
-              <Icon name="x" />
-            </button>
-          </div>
-          {value.busy && <p role="status">Computing SHA-256…</p>}
+          {simulation && (
+            <div className="file-info">
+              <span><bdi>{value.name}</bdi> · {value.size.toLocaleString("en-GB")} bytes</span>
+            </div>
+          )}
           {simulation && !value.sample && (
             <label>
               Test SHA-256 digest

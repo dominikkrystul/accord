@@ -44,6 +44,10 @@ The refreshed npm audit on 15 December 2026 returned 132 workspace entries and 1
 
 The build excludes the development simulation, Ganache, Truffle, Web3.js contract and account managers and its HTTP/WebSocket providers. The exact installed Zod release remains affected. This assessment covers the application's reachable paths under a trusted local test environment.
 
+### Interface update, 16 December 2026
+
+The production build and an in-memory Vite rebuild matched byte for byte. The application entry grew by 4,424 bytes to 247,870 bytes across the same 40 rendered modules. CSS grew from approximately 24.03 kB to 30,269 bytes. The live adapter remained at 128,661 bytes and 72 rendered modules, including the same seven Zod v3 modules. The simulation remained excluded. The manifests and lockfile did not change. This was a bundle comparison only. The 15 December registry findings still apply to the local-use decision.
+
 ### Reachability and bounds
 
 | Surface | Observed path and controls |

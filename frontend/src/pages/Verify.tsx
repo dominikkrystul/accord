@@ -1,29 +1,93 @@
 import { useState } from "react";
 import { DocumentPicker } from "../components/DocumentPicker";
-import { CopyValue, Heading, Icon } from "../components/common";
+import { CopyValue, Disclosure, Heading, Icon } from "../components/common";
 import { link, navigate } from "../hooks/navigation";
 import type { AgreementRecord, DocumentInfo, Simulation, Workspace } from "../types/accord";
 import { same, validDigest } from "../utils/agreements";
 
-export function Verify({
-  workspace,
-  record,
-  delivery,
-  simulation,
-}: {
-  workspace: Workspace;
+interface Verification {
   record: AgreementRecord;
   delivery: boolean;
   simulation?: Simulation;
-}) {
+}
+
+function Comparison({ record, delivery, simulation }: Verification) {
   const [file, selectFile] = useState<DocumentInfo>();
   const stored = delivery ? record.deliverableHash : record.termsHash;
-  const registered = validDigest(stored);
-  const compared = file && validDigest(file.digest) && !file.error && registered;
-  const matches = compared && same(file.digest, stored);
+  const computed = file && !file.error && !file.busy && validDigest(file.digest) ? file.digest : undefined;
+  const matches = computed && same(computed, stored);
+  if (!validDigest(stored)) {
+    return (
+      <p className="result" role="status">
+        <Icon name="clock" size={20} />
+        {delivery
+          ? "No deliverable registered yet. Check the terms or return after the provider registers the delivery."
+          : "This agreement has no registered terms digest."}
+      </p>
+    );
+  }
+  return (
+    <>
+      <section className="section">
+        <h2>Local document</h2>
+        <DocumentPicker
+          record={record}
+          delivery={delivery}
+          value={file}
+          onChange={selectFile}
+          simulation={simulation}
+          preview={false}
+        />
+      </section>
+      <div role="status" aria-atomic="true">
+        {computed && (
+          <div key={computed} className={"result " + (matches ? "good" : "error")}>
+            <Icon name={matches ? "circle-check" : "alert-circle"} size={24} />
+            <div>
+              <strong>
+                {simulation
+                  ? matches ? "Digests match · Simulation" : "Digests differ · Simulation"
+                  : matches ? "Document matches" : "Document does not match"}
+              </strong>
+              <p>
+                {simulation
+                  ? "Only the supplied digests were compared. No file bytes were read."
+                  : matches
+                    ? "The file has the same SHA-256 digest as the registered " + (delivery ? "deliverable." : "terms.")
+                    : "The file contents differ. Check the agreement, document type and version with the sender."}
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="comparison">
+        <Disclosure title={computed ? "Compare SHA-256 digests" : "Registered SHA-256 digest"}>
+          <strong>Registered digest</strong>
+          <CopyValue label="registered digest" value={stored} />
+          {computed && (
+            <>
+              <strong>{simulation ? "Supplied digest" : "Local file digest"}</strong>
+              <CopyValue label="comparison digest" value={computed} />
+            </>
+          )}
+        </Disclosure>
+        {!simulation && (
+          <p className="fine-print">
+            A match checks file contents only. It cannot establish authorship, quality or legal validity.
+          </p>
+        )}
+      </div>
+    </>
+  );
+}
+
+export function Verify({ workspace, record, delivery, simulation }: Verification & { workspace: Workspace }) {
+  const stored = delivery ? record.deliverableHash : record.termsHash;
   return (
     <div className="narrow">
-      <Heading sub="Compare a document with the SHA-256 digest on an agreement.">Verify document</Heading>
+      <Heading sub={simulation ? "Compare sample digests without reading a file." : "Check the copy you received outside Accord against the agreement record."}>
+        Verify document
+      </Heading>
       <div className="field-pair verify-fields">
         <label>
           Agreement
@@ -31,10 +95,7 @@ export function Verify({
             name="agreement"
             value={String(record.id)}
             onChange={(e) =>
-              navigate(
-                link("verify", BigInt(e.target.value), { type: delivery ? "delivery" : "terms" }),
-                true,
-              )
+              navigate(link("verify", BigInt(e.target.value), { type: delivery ? "delivery" : "terms" }), true)
             }
           >
             {workspace.records.map((a) => (
@@ -56,57 +117,7 @@ export function Verify({
           </select>
         </label>
       </div>
-      <section className="section">
-        <h2>Local document</h2>
-        <DocumentPicker
-          record={record}
-          delivery={delivery}
-          value={file}
-          onChange={selectFile}
-          simulation={simulation}
-          preview={false}
-        />
-      </section>
-      <section className="section comparison">
-        <h2>Digest comparison</h2>
-        <div role="status">
-          {compared && (
-            <div className={"result " + (matches ? "good" : "error")}>
-              <Icon name={matches ? "circle-check" : "alert-circle"} size={20} />
-              <div>
-                <strong>{matches ? "Digests match" : "Digests differ"}{simulation ? " · Simulation" : ""}</strong>
-                <p>
-                  {matches
-                    ? simulation ? "Both values are identical. No file bytes were verified." : "The selected file has the same SHA-256 digest as the on-chain record."
-                    : "Check the document version, agreement and document type with the sender."}
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-        <strong>Registered digest</strong>
-        {registered ? (
-          <CopyValue label="registered digest" value={stored} />
-        ) : (
-          <p role="status">No digest is registered for this document yet.</p>
-        )}
-        <strong>{simulation ? (file?.sample ? "Computed digest (simulation)" : "Supplied digest") : "Computed SHA-256 digest"}</strong>
-        {file && validDigest(file.digest) && !file.error ? (
-          <CopyValue label="comparison digest" value={file.digest} />
-        ) : (
-          <p>
-            {file?.error
-              ? "Comparison unavailable."
-              : file
-                ? file.busy ? "Waiting for SHA-256…" : simulation ? "Enter a nonzero 32-byte test digest." : "Comparison unavailable."
-                : "Select a document to compare."}
-          </p>
-        )}
-      </section>
-      <p className="fine-print">
-        A SHA-256 match supports byte correspondence, assuming SHA-256 remains secure. Authorship,
-        quality, legal validity, availability and confidentiality require separate checks.
-      </p>
+      <Comparison key={`${record.id}:${delivery}:${stored}`} record={record} delivery={delivery} simulation={simulation} />
       <a className="back" href={link("details", record.id)}>
         <Icon name="arrow-left" />
         Return to agreement

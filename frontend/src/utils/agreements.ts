@@ -68,22 +68,22 @@ export function validateTerms(terms: Terms, client: Address, now: bigint) {
   if (!terms.title.trim()) issues.title = "Enter a public agreement title.";
   else if (new TextEncoder().encode(terms.title).length > maxTitleBytes) issues.title = "Use a title of 512 UTF-8 bytes or less.";
   if (terms.amount <= 0n || terms.amount > maxUint)
-    issues.amount = "Enter a positive amount within the wei limit, with up to 18 decimal places.";
+    issues.amount = "Enter a positive test ETH amount within the wei limit, using up to 18 decimal places.";
   if (terms.deliveryDeadline <= now || terms.deliveryDeadline > maxUint)
     issues.deliveryDeadline = "Choose a time after " + date(now) + " UTC.";
   for (const key of ["provider", "arbiter"] as const) {
     const address = terms[key];
-    if (!validAddress(address)) issues[key] = "Use 0x and 40 hexadecimal digits for a nonzero address.";
+    if (!validAddress(address)) issues[key] = "Enter a nonzero wallet address starting with 0x followed by 40 hex digits.";
     else if (same(address, client) || same(terms.provider, terms.arbiter))
       issues[key] = "Each participant needs a different wallet.";
   }
-  if (!validDigest(terms.termsHash)) issues.termsHash = "Select terms with a nonzero 32-byte digest.";
+  if (!validDigest(terms.termsHash)) issues.termsHash = "Choose the agreed terms file with a valid SHA-256 digest.";
   return issues;
 }
 
 export const roleNames = {
   client: "Client",
-  provider: "Provider",
+  provider: "Service provider",
   arbiter: "Arbiter",
   observer: "Observer",
 };

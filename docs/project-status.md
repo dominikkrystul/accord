@@ -11,7 +11,7 @@
 
 ## Interface design
 
-[UI/UX Design](ui-design.md#application-screens) shows the live Financial Precision screens and preserves the development captures. The [isolated prototype](../design/README.md) uses fictional data. The [browser dependency assessment](evidence/browser-dependencies.md#application-bundle) records the final bundle and the trusted local-use boundary.
+[UI/UX Design](ui-design.md#application-screens) shows the refined Financial Precision screens on disposable Ganache and preserves earlier captures. The [interface checks](testing-plan.md#interface-and-accessibility-verification) cover keyboard use, responsive layouts, reduced motion, file replacement and receipt feedback. The [isolated prototype](../design/README.md) uses fictional data. The [browser dependency assessment](evidence/browser-dependencies.md#application-bundle) records the current bundle and the trusted local-use boundary.
 
 ## Current verification
 

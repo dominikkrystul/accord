@@ -20,7 +20,10 @@
   --radius: 6px;
   --limit: 1100px;
   --gutter: clamp(32px, 5vw, 92px);
-  --quick: 150ms;
+  --quick: 140ms;
+  --reveal: 190ms;
+  --settle: 260ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
   font:
     15px/1.5 "Public Sans",
     system-ui,
@@ -50,6 +53,9 @@ legend {
 }
 body {
   overflow-wrap: anywhere;
+}
+html {
+  scrollbar-gutter: stable;
 }
 h1,
 h2,
@@ -99,6 +105,7 @@ select,
 summary,
 .file-button {
   cursor: pointer;
+  transition: color var(--quick), background-color var(--quick), border-color var(--quick);
 }
 button,
 input,
@@ -143,7 +150,7 @@ svg {
   display: block;
 }
 :focus-visible,
-.file-button:focus-within {
+.file-button:has(:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 4px;
@@ -167,6 +174,8 @@ main:focus {
   line-height: 1.25;
   transition:
     transform var(--quick) ease,
+    background-color var(--quick),
+    border-color var(--quick),
     opacity var(--quick) ease;
 }
 .primary {
@@ -198,9 +207,7 @@ main:focus {
   text-decoration: none;
   border-color: var(--edge);
 }
-.primary:active,
-.secondary:active,
-.icon-button:active {
+:is(.primary, .secondary, .icon-button):not(:disabled):active {
   transform: translateY(1px);
   opacity: 0.86;
 }
@@ -249,8 +256,8 @@ main {
   align-items: center;
 }
 .mast-inner {
-  height: 72px;
-  gap: 60px;
+  height: 68px;
+  gap: 52px;
 }
 .brand {
   font-size: 23px;
@@ -292,7 +299,8 @@ main {
   inset: auto 0 -1px;
   background: var(--ink);
   opacity: 0;
-  transition: opacity var(--quick);
+  transform: scaleX(0.7);
+  transition: opacity var(--quick), transform var(--reveal) var(--ease);
 }
 .mast nav a:not([aria-current]):hover::after,
 .tabs a:not([aria-current]):hover::after {
@@ -301,6 +309,7 @@ main {
 .mast nav [aria-current]::after,
 .tabs [aria-current]::after {
   opacity: 1;
+  transform: scaleX(1);
 }
 .account {
   margin-left: auto;
@@ -317,6 +326,15 @@ main {
 .network span {
   color: var(--muted);
 }
+.network.connected::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 7px 1px 0;
+  background: var(--good);
+  border-radius: 50%;
+}
 .wallet {
   font-size: 13px;
   min-height: 36px;
@@ -326,7 +344,7 @@ main {
   color: var(--muted);
 }
 main {
-  padding: 42px 0 64px;
+  padding: 36px 0 48px;
 }
 .narrow {
   max-width: 640px;
@@ -337,7 +355,7 @@ main {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 .heading p {
   margin-top: 8px;
@@ -345,31 +363,56 @@ main {
 }
 .empty,
 .unavailable {
-  padding: 52px 0;
+  padding: 44px 0;
   text-align: center;
+}
+.empty > svg,
+.unavailable > svg {
+  color: var(--muted);
+  margin: 0 auto 14px;
+}
+.empty a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 14px;
+}
+.unavailable .buttons {
+  justify-content: center;
 }
 .empty p,
 .unavailable p {
-  margin: 8px auto 18px;
-  max-width: 46ch;
+  margin: 8px auto 10px;
+  max-width: 56ch;
   font-size: 14px;
 }
 .unavailable {
-  padding-block: 100px;
+  padding-block: clamp(44px, 10vh, 100px);
+}
+.loading,
+.unavailable:has(.skeleton) {
+  animation: reveal var(--quick) 140ms backwards;
 }
 .skeleton {
-  max-width: 460px;
+  max-width: 360px;
   margin: auto;
 }
 .skeleton i {
   display: block;
   margin-top: 12px;
   border-radius: 4px;
-  height: 22px;
-  background: var(--panel);
+  height: 14px;
+  background: var(--line);
+  animation: breathe 800ms ease-in-out alternate 6;
 }
 .skeleton i:last-child {
   width: 65%;
+}
+@keyframes breathe {
+  to { opacity: 0.45; }
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(4px); }
 }
 .good {
   color: var(--good);
@@ -392,6 +435,7 @@ summary {
   align-items: center;
   gap: 8px;
   min-height: 34px;
+  padding-right: 4px;
   font-size: 13px;
   color: var(--muted);
 }
@@ -403,10 +447,13 @@ summary:hover {
 }
 summary svg:last-child {
   color: var(--muted);
-  transition: transform var(--quick);
+  transition: transform var(--reveal) var(--ease);
 }
 details[open] > summary svg:last-child {
   transform: rotate(180deg);
+}
+details[open] > :not(summary) {
+  animation: reveal var(--reveal) var(--ease);
 }
 code {
   font:
@@ -433,6 +480,9 @@ code {
 }
 .copy-value small:empty {
   display: none;
+}
+.copy-value small:not(:empty) {
+  flex-basis: 100%;
 }
 @media (pointer: fine) {
   html {
@@ -504,7 +554,7 @@ code {
   }
   .wallet {
     padding: 0 8px;
-    min-height: 38px;
+    min-height: 44px;
     font-size: 12px;
     gap: 5px;
   }
@@ -551,8 +601,15 @@ code {
   .tabs time {
     font-size: 12px;
   }
-  .text {
-    min-height: 40px;
+  .text,
+  .plain,
+  .icon-button,
+  summary,
+  .empty a {
+    min-height: 44px;
+  }
+  .icon-button {
+    width: 44px;
   }
 }
 @media (max-width: 365px) {
@@ -569,6 +626,9 @@ code {
   .wallet svg {
     display: none;
   }
+  .network.connected::before {
+    display: none;
+  }
   .heading .primary {
     padding: 0 10px;
   }
@@ -582,9 +642,13 @@ code {
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  dialog::backdrop {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+  :is(.primary, .secondary, .icon-button):not(:disabled):active {
+    transform: none;
   }
 }

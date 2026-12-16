@@ -77,7 +77,7 @@ The [new trace](evidence/contract-verification.json) verifies the deployment at 
 
 ## Frontend application
 
-Use the [live browser verification](#live-browser-verification) for the current application. The simulation checks below record the frontend baseline and its fixture coverage.
+Use the [live browser verification](#live-browser-verification) and [interface checks](#interface-and-accessibility-verification) for the current application. The simulation checks below record the frontend baseline and its fixture coverage.
 
 On 2026-12-15, TypeScript, ESLint and the Vite build passed. Run `npm run typecheck`, `npm run lint`, `npm run build` and `node --test frontend/test/agreements.test.mjs` at the repository root. The nine [frontend tests](../frontend/test/agreements.test.mjs) passed. They use Node's test runner and Vite's TypeScript loader with listening sockets disabled. The tests check exact conversion through uint256 max, fixture coverage, per-wallet balances, boundaries at one second before, at and after the cutoff, invalid creation and writes, six settlements, withdrawal isolation, odd wei and independent document examples.
 
@@ -103,7 +103,7 @@ Playwright CLI 0.1.26 and Chromium headless shell 156.0.8078.4 exercised the app
 
 ### Visual and accessibility review
 
-The [application captures](ui-design.md#application-screens) retain five desktop and five mobile examples. Chromium checked all five screens at 1440 × 900, 1280 × 800, 1024 × 768, 768 × 1024, 390 × 844 and 320 × 720. The review used the [approved prototype](ui-design.md#approved-prototype) and [visual references](references.md#react-application).
+The [simulation captures](ui-design.md#historical-simulation-captures) retain five desktop and five mobile examples. Chromium checked all five screens at 1440 × 900, 1280 × 800, 1024 × 768, 768 × 1024, 390 × 844 and 320 × 720. The review used the [approved prototype](ui-design.md#approved-prototype) and [visual references](references.md#react-application).
 
 - The initial rendering repeated IDs at tablet width and left the meaning of the two totals implicit. Grouped the balances with scope labels, removed the duplicate IDs, named the desktop cutoffs, compacted the activity timeline and moved the comparison result above the long digests.
 - The next phone rendering clipped the time field and broke wallet addresses just before the last character in the settlement review. Stacked narrow date inputs, adjusted the review text and kept confirmation controls within reach. Reduced the desktop detail spacing to show the full #126 activity history at 1440 × 900.
@@ -115,7 +115,7 @@ These results cover Chromium with synthetic inputs. Physical touch devices, clas
 
 On 15 December 2026, 20 frontend tests passed, including the nine original simulation and business-rule tests. The new cases use known SHA-256 vectors and Node crypto for independent digest checks. They cover same bytes with different names, changed bytes at the same size, empty and over-limit files, unavailable Web Crypto, rapid selection, UTC conversion in three timezones, strict ABI and RPC validation, exact wei, event decoding and persisted receipt fingerprints.
 
-Chromium ran 15 scenarios against an actual disposable Ganache deployment at chain and network 1337. The [test fixture](../frontend/test/live-browser.mjs) uses an injected EIP-1193 test provider that forwards wallet requests to Ganache through Playwright. The application reads deployed bytecode, exact accounting and live activity, and used Web Crypto to compare the actual terms and deliverable. The fixture does not supply MetaMask extension evidence. [Browser receipts and scenarios](evidence/live-browser.json) · [Live screenshots](ui-design.md#application-screens)
+Chromium ran 15 scenarios against an actual disposable Ganache deployment at chain and network 1337. The [test fixture](../frontend/test/live-browser.mjs) uses an injected EIP-1193 test provider that forwards wallet requests to Ganache through Playwright. The application reads deployed bytecode, exact accounting and live activity, and used Web Crypto to compare the actual terms and deliverable. The fixture does not supply MetaMask extension evidence. [Browser receipts and scenarios](evidence/live-browser.json) · [Earlier Ganache captures](ui-design.md#earlier-ganache-captures)
 
 | Settlement route | Verified recipient withdrawals |
 | --- | --- |
@@ -127,6 +127,24 @@ Chromium ran 15 scenarios against an actual disposable Ganache deployment at cha
 | Dispute timeout | Client withdrew 4,503,599,627,370,496 wei. Provider withdrew 4,503,599,627,370,497 wei. |
 
 The observer received zero claim on each route. After all eligible withdrawals, each agreement had zero locked wei and the contract had zero outstanding liabilities. The browser also checked a fresh empty deployment, wrong chain, incorrect deployment, unavailable RPC, public lookup, rejected signing, duplicate prevention, insufficient gas balance, a mined revert, a delayed receipt, a lost response hash, page reload and account change during a read. The browser monitored outgoing requests while using local document bytes. It observed no document upload. Snapshot restoration removed the browser test transactions from the running chain.
+
+### Interface and accessibility verification
+
+On 16 December 2026, the baseline and refined application both passed 95 Truffle tests, 20 frontend tests and all 15 [Chromium scenarios](../frontend/test/live-browser.mjs). The final run recorded 39 transactions across the six routes above and reproduced each allocation. Playwright 1.62.1 and Chromium 156.0.8078.4 used an injected test provider. A temporary project copy used Vite on port 15178 and in-memory Ganache 7.9.2 on port 18647, both on loopback. Only the test copy used these port substitutions. The persistent deployment stayed outside the test.
+
+`npm run compile -- --all` used Solidity 0.8.30 targeting Shanghai. The canonical ABI matched the existing artifact after omitting legacy `constant` and `payable` flags. The compiled runtime and the 11,417 bytes read back from the disposable deployment matched the original runtime byte for byte. ESLint, TypeScript and the [Vite production build](evidence/browser-dependencies.md#application-bundle) passed. The local tools used the JavaScript µWS fallback. Node reported a listener-count warning on the temporary server.
+
+| Check | Observed result |
+| --- | --- |
+| Wallet and transactions | A delayed request showed approval only after preflight. Escape and double-click could not dismiss or repeat the pending write. A submitted hash without a receipt never produced success. Rejection, revert, wrong network, disconnect, stale responses, unknown outcomes and reconciliation remained distinct. |
+| Files | Chromium compared the original delivery and its one-byte modification. Both expanded digests matched independent Node calculations. Changing document type cleared the result and retained selector focus. A delayed read could not replace a newer file. An oversized replacement removed the old verdict. Removing the file returned focus to the picker. No document upload or page exception was observed. |
+| Layout | 53 samples covered the register, activity, overview, details, creation, verification and dialogs. Viewports included 1440 × 900, 1280 × 800, 768 × 1024 and 390 × 844, plus 1024 and 320 px widths. Long titles, expanded addresses, hashes and 18-decimal payments produced no detected horizontal overflow. The 390 px checks found no sampled target smaller than 24 × 24 CSS pixels. |
+| Keyboard and motion | Checked skip navigation, the first invalid field, forward and reverse Tab in the wallet dialog, Escape, focus restoration and keyboard disclosure of both hashes. Reduced motion disabled dialog and backdrop animation. The verification result and expanded hashes had no running animations under this preference. |
+| Contrast and zoom | The lowest of 3,363 sampled text and control foreground comparisons against solid backgrounds was 5.39 to 1. At 150% and 200% browser zoom, five **development simulation** views fit 960 and 720 CSS pixels respectively without page overflow. Zoom used a disposable Chrome profile. |
+
+The [screenshots](ui-design.md#application-screens) use additional records created on the disposable chain. The review covered empty and populated accounts, submitted work, a disputed lock, a completed agreement with a claim, and a completed agreement after withdrawal. The first review exposed narrow payment columns, a disclosure icon extending beyond its control and short mobile row links. A repeat check after the layout changes found no remaining instances in the sample.
+
+The checks do not establish WCAG conformance. Physical phones, projector readability, full screen-reader use and manual MetaMask arbitration remain unverified. The [author's walkthrough](#metamask-extension-acceptance) documents the earlier approval route.
 
 ### Reproduce the browser checks
 

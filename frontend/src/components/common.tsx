@@ -22,7 +22,7 @@ export function Icon({ name, size = 17 }: { name: string; size?: number }) {
 export function Amount({ value }: { value: bigint }) {
   const formatted = money(value);
   return (
-    <span className={"amount" + (formatted.length > 11 ? " precise" : "")} translate="no">
+    <span className={"amount" + (formatted.length > 11 ? " precise" : "")} data-zero={value === 0n} translate="no">
       {formatted} <span>ETH</span>
     </span>
   );
@@ -108,6 +108,15 @@ export function Dialog({
   busy?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  function dismiss() {
+    const node = ref.current;
+    if (!node || busy || node.inert) return;
+    node.inert = true;
+    node.classList.add("leaving");
+    Promise.allSettled(node.getAnimations().map((animation) => animation.finished)).then(() => {
+      if (node.isConnected) onClose();
+    });
+  }
   useLayoutEffect(() => {
     const node = ref.current!;
     const opener = document.activeElement;
@@ -122,9 +131,22 @@ export function Dialog({
     <dialog
       ref={ref}
       aria-labelledby="dialog-title"
+      onKeyDown={(event) => {
+        if (event.key !== "Tab") return;
+        const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
+          "button:enabled, input:enabled, select:enabled, summary, a[href]",
+        )).filter((element) => element.checkVisibility());
+        const first = controls.at(0);
+        const last = controls.at(-1);
+        if (!first || !last) event.preventDefault();
+        else if (event.target === (event.shiftKey ? first : last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+      }}
       onCancel={(e) => {
         e.preventDefault();
-        if (!busy) onClose();
+        dismiss();
       }}
     >
       <div className="dialog-top">
@@ -134,7 +156,7 @@ export function Dialog({
           disabled={busy}
           className="icon-button"
           aria-label="Close"
-          onClick={onClose}
+          onClick={dismiss}
         >
           <Icon name="x" size={20} />
         </button>
@@ -147,6 +169,7 @@ export function Dialog({
 export function Empty({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="empty">
+      <Icon name="inbox" size={24} />
       <h2>{title}</h2>
       {children}
     </section>

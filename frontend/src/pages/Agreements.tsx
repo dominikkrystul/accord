@@ -7,7 +7,6 @@ import {
   claim,
   cutoff,
   date,
-  money,
   eligible,
   roleNames,
   roleOf,
@@ -48,7 +47,7 @@ function Register({ workspace, rows }: { workspace: Workspace; rows: AgreementRe
               <th scope="row">
                 <a href={to} className="row-link">
                   <span className="id">#{String(a.id)}</span>
-                  <bdi>{a.title}</bdi>
+                  <bdi title={a.title}>{a.title}</bdi>
                 </a>
               </th>
               <td className="row-role">
@@ -86,6 +85,7 @@ function Register({ workspace, rows }: { workspace: Workspace; rows: AgreementRe
                   {method === "approveDeliverable"
                     ? "Review delivery"
                     : (actionNames[method] ?? "View record")}
+                  <Icon name="chevron-right" size={15} />
                 </a>
               </td>
             </tr>
@@ -104,9 +104,9 @@ export function Overview({ workspace, activity }: { workspace: Workspace; activi
       {workspace.discoveryIncomplete && (
         <p role="status">Showing agreements from the latest 32 public IDs. Account totals are incomplete.</p>
       )}
-      <section className="balances" aria-label="Escrow summary">
+      <section className="balances" aria-label="Escrow summary" aria-live="polite">
         <div>
-          <h2>Locked in escrow</h2>
+          <h2><Icon name="lock" />Locked in escrow</h2>
           <span className="scope">Across all your roles</span>
           {workspace.discoveryIncomplete ? <p>Total unavailable</p> : <Amount value={custody} />}
           {locked.length ? (
@@ -114,12 +114,10 @@ export function Overview({ workspace, activity }: { workspace: Workspace; activi
               View {locked.length} agreement{locked.length === 1 ? "" : "s"}
               <Icon name="arrow-right" size={15} />
             </a>
-          ) : (
-            <p>No funds in escrow</p>
-          )}
+          ) : null}
         </div>
         <div>
-          <h2>Available to withdraw</h2>
+          <h2><Icon name="arrow-down-left" />Available to withdraw</h2>
           <span className="scope">For your wallet</span>
           {workspace.discoveryIncomplete ? <p>Total unavailable</p> : <Amount value={available} />}
           {claims.length ? (
@@ -133,16 +131,20 @@ export function Overview({ workspace, activity }: { workspace: Workspace; activi
               {claims.length === 1 ? "Review withdrawal" : "View your " + claims.length + " claims"}
               <Icon name="arrow-right" size={15} />
             </a>
-          ) : (
-            <p>No claims for this wallet</p>
-          )}
+          ) : null}
         </div>
       </section>
       {workspace.liabilities !== undefined && (
-        <p className="fine-print">
-          Withdrawn by your wallet: {workspace.discoveryIncomplete ? "Total unavailable" : money(withdrawn) + " ETH"} ·
-          Contract liabilities: {money(workspace.liabilities)} ETH
-        </p>
+        <dl className="totals">
+          <div>
+            <dt>Withdrawn by this wallet</dt>
+            <dd>{workspace.discoveryIncomplete ? "Total unavailable" : <Amount value={withdrawn} />}</dd>
+          </div>
+          <div>
+            <dt>Contract liabilities</dt>
+            <dd><Amount value={workspace.liabilities} /></dd>
+          </div>
+        </dl>
       )}
       <nav className="tabs" aria-label="Overview">
         <a href={link("overview")} aria-current={!activity ? "page" : undefined}>
@@ -151,7 +153,7 @@ export function Overview({ workspace, activity }: { workspace: Workspace; activi
         <a href={link("activity")} aria-current={activity ? "page" : undefined}>
           Activity
         </a>
-        <time>
+        <time title="Latest block time in UTC">
           {date(workspace.now, "date")}
           <span> · {date(workspace.now, "time")} UTC</span>
         </time>
@@ -161,11 +163,11 @@ export function Overview({ workspace, activity }: { workspace: Workspace; activi
       ) : attention.length ? (
         <Register workspace={workspace} rows={attention} />
       ) : (
-        <Empty title={assigned.length ? "You’re up to date" : "No agreements yet"}>
+        <Empty title={assigned.length ? "No decisions due" : "No agreements yet"}>
           <p>
             {assigned.length
-              ? "No open agreements need a decision from this wallet."
-              : "Create your first agreement or check which wallet the client assigned."}
+              ? claims.length ? "You can still withdraw your available funds." : "No open agreements need action from this wallet."
+              : "Create an agreement or switch to a wallet the client assigned."}
           </p>
           <a href={link("agreements")}>View agreements</a>
         </Empty>
@@ -286,6 +288,7 @@ export function Agreements({ workspace, query, live }: { workspace: Workspace; q
         </div>
         <select
           name="status"
+          className={status ? "filtered" : undefined}
           value={status}
           aria-label="Status or balance"
           onChange={(e) => set("status", e.target.value)}
@@ -303,6 +306,7 @@ export function Agreements({ workspace, query, live }: { workspace: Workspace; q
         </select>
         <select
           name="role"
+          className={role ? "filtered" : undefined}
           value={role}
           aria-label="Your role"
           onChange={(e) => set("role", e.target.value)}
@@ -330,7 +334,7 @@ export function Agreements({ workspace, query, live }: { workspace: Workspace; q
         </Empty>
       ) : (
         <Empty title="No assigned agreements">
-          <p>Check the selected wallet or use a public ID to open another agreement.</p>
+          <p>Check the connected wallet or look up an agreement by its public ID.</p>
         </Empty>
       )}
     </>

@@ -103,7 +103,7 @@ export function Create({
   return (
     <div className="narrow">
       <Heading
-        sub={"You’re the client (" + short(workspace.account) + "). Confirm both participants off-chain."}
+        sub={"Client wallet " + short(workspace.account) + ". Confirm both participants before you sign."}
         action={
           simulation && !dirty ? (
             <button
@@ -123,14 +123,14 @@ export function Create({
       <form className="creation" data-dirty={dirty} onSubmit={submit} noValidate>
         {field("title", "Public agreement title", "e.g. Customer reporting portal…")}
         <div className="field-pair">
-          {field("amount", "Payment (test ETH)", "0.00…")}
+          {field("amount", "Payment (test ETH)", "e.g. 0.01…")}
           {field("deadline", "Delivery deadline (UTC)")}
         </div>
-        {field("provider", "Provider wallet", "0x…")}
+        {field("provider", "Service provider wallet", "0x…")}
         {field("arbiter", "Arbiter wallet", "0x…")}
         <fieldset>
           <legend>Agreement terms</legend>
-          <p>Share documents separately. Only the digest goes into the agreement.</p>
+          <p>Share the file with the provider separately. Only its SHA-256 digest goes on-chain.</p>
           <DocumentPicker
             simulation={simulation}
             value={file}
@@ -139,6 +139,7 @@ export function Create({
           />
         </fieldset>
         <div className="buttons end">
+          <small>Creation costs gas only. Fund escrow after acceptance.</small>
           <a className="plain" href={link("agreements")}>
             Cancel
           </a>

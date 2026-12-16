@@ -33,10 +33,11 @@ function Lifecycle({ a }: { a: AgreementRecord }) {
   const steps = a.history
     .flatMap((tx) => tx.events.filter((e) => e.id === a.id).map(milestone))
     .filter(Boolean);
+  if (!steps.length) return null;
   return (
     <ol className="lifecycle" aria-label="Recorded agreement lifecycle">
       {steps.map((step, i) => (
-        <li key={step} aria-current={i === steps.length - 1 ? "step" : undefined}>
+        <li key={step} aria-current={i === steps.length - 1 && step === a.status ? "step" : undefined}>
           {i > 0 && <Icon name="chevron-right" size={14} />}
           <span>{step}</span>
         </li>
@@ -90,27 +91,29 @@ function Payment({ a }: { a: AgreementRecord }) {
   return (
     <section className="payment">
       <h2>
-        Payment allocation <small>ETH</small>
+        Payment allocation <small>Test ETH</small>
       </h2>
       <table aria-label="Payment allocation in test ETH">
         <thead>
           <tr>
             <th>Recipient</th>
-            <th>Claimable</th>
+            <th aria-label="Available to withdraw">Available</th>
             <th>Withdrawn</th>
           </tr>
         </thead>
         <tbody>
           {(["client", "provider"] as const).map((r) => (
             <tr key={r}>
-              <th scope="row">{roleNames[r]}</th>
-              <td className={a.balances[r].claimable ? "good" : ""}>{money(a.balances[r].claimable)}</td>
-              <td>{money(a.balances[r].withdrawn)}</td>
+              <th scope="row">{r === "client" ? "Client" : "Provider"}</th>
+              <td className={a.balances[r].claimable ? "good" : ""} translate="no">
+                {money(a.balances[r].claimable)}
+              </td>
+              <td translate="no">{money(a.balances[r].withdrawn)}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <Disclosure title="Payment details">
+      <Disclosure title="Payment details in wei">
         <dl>
           <dt>Agreed payment</dt>
           <dd>{String(a.amount)} wei</dd>
@@ -157,11 +160,8 @@ function decision(a: AgreementRecord, role: Role, now: bigint): [string, string]
   const reason = settled ? settlementReason(settled, a.id) : "Settlement";
   if (mine)
     return [
-      "Withdraw funds",
-      reason +
-        ". You can withdraw " +
-        money(mine) +
-        " ETH to your wallet. Settlement recorded your claim without transferring funds.",
+      "Available to withdraw",
+      reason + ". Withdraw " + money(mine) + " ETH to your wallet to collect your share.",
     ];
   switch (a.status) {
     case "Created":
@@ -172,44 +172,46 @@ function decision(a: AgreementRecord, role: Role, now: bigint): [string, string]
         return [
           role === "provider" ? "Accept terms" : "Awaiting acceptance",
           role === "provider"
-            ? "Compare the terms digest before accepting. The delivery deadline also applies to funding."
+            ? "Choose the terms file you received from the client. Acceptance and funding must both happen before delivery is due."
             : "The provider must accept the registered terms before the client can fund escrow.",
         ];
       return [
         role === "client" ? "Fund escrow" : "Awaiting funding",
-        "Only the client can deposit the agreed payment. Funding ends cancellation rights. Check the delivery window first.",
+        "Only the client can fund escrow. Check the time left for delivery. Once funded, the agreement cannot be cancelled.",
       ];
     case "Funded":
       if (expired)
         return [
           "Delivery overdue",
-          "Anyone can trigger a full refund to the client. The deadline alone does not release funds.",
+          "Anyone can submit a transaction to allocate the full refund to the client. The client then withdraws it.",
         ];
       return [
         role === "provider" ? "Submit deliverable" : "Awaiting delivery",
-        "The provider shares the file privately and registers its digest once. Submission starts a 48-hour review.",
+        role === "provider"
+          ? "Share the file with the client separately. Only its SHA-256 digest goes on-chain. Submission starts a 48-hour review."
+          : "The provider sends the file outside Accord. Registering its digest starts a 48-hour review.",
       ];
     case "Submitted":
       if (expired)
         return [
           "Review expired",
-          "Anyone can allocate the entire lock to the provider. The deadline alone does not release funds.",
+          "Anyone can submit a transaction to allocate the full payment to the provider. The provider then withdraws it.",
         ];
       return [
         role === "client" ? "Review delivery" : "Awaiting client review",
         role === "client"
-          ? "Check the deliverable against the terms. Approval gives the provider a claim for the full payment. After the deadline, anyone can trigger that claim."
-          : "The client can approve or dispute the work. After the deadline, anyone can trigger a full provider claim.",
+          ? "Check the file and review the work. Approval makes the full payment available for the provider to withdraw. After the deadline, anyone can trigger this allocation."
+          : "The client can approve or dispute the work. After the deadline, anyone can trigger allocation to the provider.",
       ];
     case "Disputed":
       if (expired)
         return [
           "Decision overdue",
-          "Anyone can trigger the split. The client gets half rounded down and the provider gets the remainder. Settlement requires a transaction.",
+          "Anyone can submit the split transaction. The client gets half the locked wei, rounded down. The provider gets the remainder. Each withdraws separately.",
         ];
       return [
         role === "arbiter" ? "Resolve dispute" : "Awaiting arbitration",
-        "The arbiter awards the entire lock to one party. After the deadline, anyone can trigger a split. The provider receives any odd wei.",
+        "Escrow stays locked until settlement. The designated arbiter can award it to either party but cannot withdraw it. After the deadline, anyone can trigger a split. The provider gets any odd wei.",
       ];
     case "Cancelled":
       return ["Agreement cancelled", "The client cancelled before funding. No payment was deposited."];
@@ -218,10 +220,8 @@ function decision(a: AgreementRecord, role: Role, now: bigint): [string, string]
       return [
         reason,
         outstanding
-          ? "Recipients withdraw their own claims separately. " +
-            money(outstanding) +
-            " ETH remains available."
-          : "Recipients have withdrawn all allocated funds. No claims remain.",
+          ? money(outstanding) + " ETH remains available to withdraw. Each recipient collects their own share."
+          : "All allocated funds have been withdrawn. No claims remain.",
       ];
     }
   }
@@ -246,7 +246,7 @@ function Decision({ workspace, record: a, simulation, review }: DetailProps) {
   const needsFile = accept || actions.includes("submitDeliverable");
   const digest = file?.digest ?? "";
   const issue = !validDigest(digest)
-    ? "Select a document with a nonzero 32-byte digest."
+    ? "Choose a file with a valid SHA-256 digest."
     : accept && !same(digest, a.termsHash)
       ? "This digest differs from the agreed terms. Check the document version."
       : "";
@@ -295,7 +295,9 @@ function Decision({ workspace, record: a, simulation, review }: DetailProps) {
           error={checked || (file && !file.busy) ? issue : undefined}
         />
       )}
-      {accept && !simulation && !issue && <p role="status">The local file matches the registered terms digest. The contract checks digest equality.</p>}
+      {accept && !simulation && !issue && (
+        <p className="good terms-match" role="status"><Icon name="circle-check" />The local file matches the registered terms digest.</p>
+      )}
       {!!actions.length && (
         <div className="buttons">
           {actions.includes("resolveDispute") ? (
@@ -345,9 +347,9 @@ export function Details(props: DetailProps) {
           <h1>
             <bdi>{a.title}</bdi>
           </h1>
-          <div className="meta">
+          <div className="meta" role="status">
             <Status status={a.status} />
-            <span>{role === "observer" ? "Public record" : "You’re the " + role}</span>
+            <span>{role === "observer" ? "Public record" : roleNames[role] + " (you)"}</span>
           </div>
         </div>
         <div className="locked">
